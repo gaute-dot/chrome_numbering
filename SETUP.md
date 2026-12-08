@@ -170,6 +170,21 @@ account, choose the **work account**.
       stay unnumbered, e.g. "Acknowledgements".
    4. Click **Save and renumber**.
 
+7. **Figure and table captions:** on its own line, write `Figure:` or
+   `Table:` followed by the caption, e.g. `Figure: Map of the area`. The
+   extension turns it into `Figure 1: Map of the area`. Under **Settings →
+   Figure and table captions**, choose **Through the whole document** or
+   **Restart in each chapter**.
+8. **Cross-references:** in the text, write the heading or caption text in
+   double square brackets, e.g. `see chapter [[Method]]` or
+   `as shown in Figure [[Map of the area]]`. After renumbering it reads
+   `see chapter 2` and stays correct when chapters move. If the popup shows
+   ⚠ under the result, a reference points to something that is skipped,
+   deleted or misspelled.
+9. **Remove all numbers:** click **Remove all numbers** in the popup, then
+   **OK**. Numbering stays off for that document until **Renumber now** is
+   clicked.
+
 ## Updating to a new version
 
 1. Download the new ZIP as in step A1, and unzip it.

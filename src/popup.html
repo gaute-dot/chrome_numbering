@@ -10,18 +10,25 @@
     legend { font-weight: 600; padding: 0 4px; }
     fieldset label { display: block; margin: 6px 0 2px; font-size: 12px; color: #5f6368; }
     fieldset select { width: 100%; }
-    #skipList { max-height: 160px; overflow-y: auto; margin: 4px 0; }
+    #skipList { max-height: 240px; overflow-y: auto; margin: 4px 0; }
     #skipList label { display: flex; gap: 6px; align-items: baseline; color: #202124; font-size: 13px; margin: 3px 0; }
     #skipList label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     details summary { cursor: pointer; font-size: 12px; color: #5f6368; margin-top: 8px; }
     button.secondary { background: #fff; color: #1a73e8; border: 1px solid #dadce0; border-radius: 4px; padding: 6px 12px; font: inherit; cursor: pointer; margin-top: 10px; }
     button.secondary:disabled { color: #9aa0a6; cursor: default; }
+    button.danger { background: #fff; color: #d93025; border: 1px solid #dadce0; border-radius: 4px; padding: 6px 12px; font: inherit; cursor: pointer; }
+    button.danger:disabled { color: #9aa0a6; cursor: default; }
+    .warnings { font-size: 12px; color: #b06000; }
+    .warnings p { margin: 4px 0; }
+    .group { font-size: 11px; font-weight: 600; color: #5f6368; text-transform: uppercase; margin: 8px 0 2px; }
+    .actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
   </style>
 </head>
 <body>
   <h1>Heading Numbering</h1>
   <button id="run" class="primary">Renumber now</button>
   <div id="status" class="status" role="status"></div>
+  <div id="warnings" class="warnings"></div>
   <label class="row"><input type="checkbox" id="auto"> Auto-renumber while editing</label>
   <p class="muted" id="hint"></p>
 
@@ -32,12 +39,15 @@
     <label for="end">Stop numbering at (this heading and everything after it are not numbered)</label>
     <select id="end"></select>
     <details id="skipBox">
-      <summary>Skip single headings (<span id="skipCount">0</span>)</summary>
+      <summary>Skip single headings or captions (<span id="skipCount">0</span>)</summary>
       <div id="skipList"></div>
     </details>
     <button id="saveMarks" class="secondary" disabled>Save and renumber</button>
   </fieldset>
 
+  <div class="actions">
+    <button id="removeAll" class="danger">Remove all numbers</button>
+  </div>
   <p class="muted"><a href="#" id="options">Settings</a> · <a href="#" id="setup">Setup / test</a> · Shortcut: <span id="shortcut">Alt+Shift+N</span></p>
   <script type="module" src="popup.js"></script>
 </body>

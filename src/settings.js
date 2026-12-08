@@ -15,6 +15,16 @@ export const DEFAULTS = Object.freeze({
   forceLeftAlign: true,
   /** Remove Google Docs' own bullets/list numbering from numbered headings. */
   removeNativeLists: true,
+  /** Number figure/table captions ("Figure: …" → "Figure 3: …"). */
+  captionsEnabled: true,
+  /** Caption labels, comma-separated. Each label is counted separately. */
+  captionLabels: 'Figure, Table, Figur, Tabell',
+  /** Text between caption number and caption text. */
+  captionSeparator: ': ',
+  /** 'document' = Figure 1, 2, 3 … ; 'chapter' = Figure 2.1, 2.2 … (restart per top-level heading). */
+  captionMode: 'document',
+  /** Replace [[Title]] placeholders with the number of that heading or caption. */
+  referencesEnabled: true,
   /** Renumber automatically after typing pauses. */
   autoMode: false,
   /** Seconds of no typing before an automatic renumber. */
@@ -29,6 +39,9 @@ export function normalize(raw) {
     typeof s.templates?.[i] === 'string' ? s.templates[i] : DEFAULTS.templates[i],
   );
   s.knownTemplates = Array.isArray(s.knownTemplates) ? s.knownTemplates : [];
+  s.captionMode = s.captionMode === 'chapter' ? 'chapter' : 'document';
+  s.captionLabels = typeof s.captionLabels === 'string' ? s.captionLabels : DEFAULTS.captionLabels;
+  s.captionSeparator = typeof s.captionSeparator === 'string' && s.captionSeparator ? s.captionSeparator : DEFAULTS.captionSeparator;
   s.autoDelaySec = clamp(Number(s.autoDelaySec) || DEFAULTS.autoDelaySec, 1, 60);
   return s;
 }

@@ -15,9 +15,23 @@ function setStatus(text, kind = '') {
 }
 
 function resultText(res) {
-  return res.changed
-    ? `Done: ${res.numbered} headings numbered, ${res.changed} updated.`
-    : `Already up to date (${res.numbered} headings).`;
+  const parts = [`${res.numbered} headings`];
+  if (res.captions) parts.push(`${res.captions} captions`);
+  if (res.refs) parts.push(`${res.refs} references`);
+  const what = parts.join(', ');
+  return res.changed ? `Done: ${what} (${res.changed} paragraphs updated).` : `Up to date: ${what}.`;
+}
+
+function showWarnings(res) {
+  const box = $('warnings');
+  box.innerHTML = '';
+  const add = (text) => box.append(Object.assign(document.createElement('p'), { textContent: text }));
+  if (res?.broken?.length) {
+    add(`⚠ References to unnumbered or deleted items are shown as ??: ${[...new Set(res.broken)].join(', ')}`);
+  }
+  if (res?.unresolved?.length) {
+    add(`⚠ No heading or caption found for: ${[...new Set(res.unresolved)].map((t) => `[[${t}]]`).join(', ')}`);
+  }
 }
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -35,9 +49,11 @@ const isDoc = Boolean(docIdFromUrl(tab?.url));
 
 if (!setupDone) {
   runBtn.disabled = true;
+  $('removeAll').disabled = true;
   setStatus('Setup not finished: click "Setup / test" below.', 'error');
 } else if (!isDoc) {
   runBtn.disabled = true;
+  $('removeAll').disabled = true;
   setStatus('Open a Google Docs document to use this.');
 } else {
   loadOutline();
@@ -74,21 +90,30 @@ async function loadOutline(message) {
   }
 
   skipList.innerHTML = '';
-  const numberable = headings.filter((h) => h.numberable);
-  for (const h of numberable) {
+  const addRow = (item, text, indent) => {
     const row = document.createElement('label');
-    const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: h.key, checked: h.isSkip });
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: item.key, checked: item.isSkip });
     box.addEventListener('change', updateSkipCount);
-    const text = document.createElement('span');
-    text.textContent = label(h, showTabs).trim();
-    row.style.paddingLeft = `${(h.level - settings.topLevel) * 14}px`;
-    text.title = h.title;
-    row.append(box, text);
+    const span = document.createElement('span');
+    span.textContent = text;
+    span.title = item.title;
+    row.style.paddingLeft = `${indent * 14}px`;
+    row.append(box, span);
     skipList.append(row);
+  };
+  const group = (text) => skipList.append(Object.assign(document.createElement('div'), { className: 'group', textContent: text }));
+  const numberable = headings.filter((h) => h.numberable);
+  const captions = res.captions || [];
+  if (numberable.length) group('Headings');
+  for (const h of numberable) addRow(h, label(h, showTabs).trim(), h.level - settings.topLevel);
+  if (captions.length) group('Figures and tables');
+  for (const c of captions) addRow(c, `${c.label} · ${c.title}`, 0);
+  if (!numberable.length && !captions.length) skipList.textContent = 'No headings or captions to number found.';
+  if (res.off) {
+    setStatus('Numbering is switched off for this document. "Renumber now" switches it on again.');
   }
-  if (!numberable.length) skipList.textContent = 'No headings of the numbered levels found.';
   updateSkipCount();
-  if (headings.some((h) => h.isSkip)) $('skipBox').open = true;
+  if ([...headings, ...captions].some((h) => h.isSkip)) $('skipBox').open = true;
 
   $('partBox').hidden = false;
   saveBtn.disabled = false;
@@ -126,6 +151,7 @@ saveBtn.addEventListener('click', async () => {
     return;
   }
   setStatus(resultText(res), 'ok');
+  showWarnings(res);
   await loadOutline();
 });
 
@@ -138,6 +164,26 @@ runBtn.addEventListener('click', async () => {
   runBtn.disabled = false;
   if (!res?.ok) return setStatus(res?.error || 'Unknown error', 'error');
   setStatus(resultText(res), 'ok');
+  showWarnings(res);
+  await loadOutline();
+});
+
+$('removeAll').addEventListener('click', async () => {
+  const ok = confirm(
+    'Remove all heading and caption numbers from this document?\n\n' +
+      'References become [[…]] placeholders again. Numbering is switched off for this ' +
+      'document (also auto mode) until "Renumber now" is clicked.',
+  );
+  if (!ok) return;
+  runBtn.disabled = true;
+  $('removeAll').disabled = true;
+  setStatus('Removing numbers…');
+  const res = await chrome.runtime.sendMessage({ type: 'removeAll', tabId: tab.id });
+  runBtn.disabled = false;
+  $('removeAll').disabled = false;
+  if (!res?.ok) return setStatus(res?.error || 'Unknown error', 'error');
+  showWarnings(null);
+  setStatus('All numbers removed. Numbering is off for this document until "Renumber now".', 'ok');
   await loadOutline();
 });
 

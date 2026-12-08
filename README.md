@@ -47,6 +47,20 @@ Chapter 2 – Method              ← Heading 2 (new main number)
   markers. They follow the heading when text is edited or moved, apply to
   everyone using the extension on that document, and don't affect other
   documents.
+- **Figure and table captions.** A paragraph that starts with `Figure:` or
+  `Table:` (also `Figur:`/`Tabell:`; the labels can be changed in Settings)
+  gets a number: `Figure: Map` → `Figure 3: Map`. Choose in Settings whether
+  numbers run **through the whole document** (Figure 1, 2, 3) or **restart in
+  each chapter** (Figure 2.1, 2.2). Captions follow the same start, stop and
+  skip choices as headings.
+- **Cross-references.** Type `[[Title]]` anywhere, e.g. `see chapter [[Method]]`
+  or `Figure [[Map of the area]]`. It becomes the current number (`see chapter
+  2`) and is kept up to date when numbers change. References to skipped or
+  deleted items show `??` and are listed in the popup.
+- **Remove all numbers.** Takes out all heading and caption numbers, turns
+  references back into `[[…]]` placeholders, and switches numbering off for
+  that document (auto mode included). **Renumber now** switches it on again
+  and restores everything.
 - Works in **every Google Doc** opened in Chrome, including documents that use
   tabs (each tab is numbered on its own).
 
@@ -75,7 +89,11 @@ if something is wrong.
    popup, or right-click the icon → *Options*).
 4. To number only part of the document, use **Numbered part of this
    document** in the popup. Choose the start and stop headings, tick any
-   headings to skip, then click **Save and renumber**.
+   headings or captions to skip, then click **Save and renumber**.
+5. Captions: write `Figure: Caption text` or `Table: Caption text` on its own
+   line (any paragraph style except headings).
+6. References: write `[[exact heading or caption text]]`, without its number.
+   Upper/lower case and extra spaces don't matter.
 
 Notes:
 - Empty headings are not numbered.
@@ -129,7 +147,7 @@ if a number or alignment is actually wrong.
 | `src/popup.*`, `src/options.*`, `src/ui.css` | Toolbar popup and settings page |
 | `src/setup.*` | Setup page: extension ID, sign-in and API test |
 | `SETUP.md` | Click-by-click setup guide |
-| `test/numbering.test.js` | Unit tests (`npm test`, Node 18+) |
+| `test/*.test.js`, `test/sim.js` | Unit tests and a small document simulator (`npm test`, Node 18+) |
 
 ## Development
 

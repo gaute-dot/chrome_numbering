@@ -5,7 +5,17 @@ const $ = (id) => document.getElementById(id);
 const topSel = $('topLevel');
 const depthSel = $('depth');
 const levelsBody = $('levels');
-const checkboxes = ['restartOnHigherHeading', 'forceLeftAlign', 'removeNativeLists', 'autoMode'];
+const checkboxes = [
+  'restartOnHigherHeading', 'forceLeftAlign', 'removeNativeLists', 'autoMode',
+  'captionsEnabled', 'referencesEnabled',
+];
+
+function updateCaptionExamples() {
+  const label = $('captionLabels').value.split(',')[0]?.trim() || 'Figure';
+  const sep = $('captionSeparator').value || ': ';
+  $('exDoc').textContent = `${label} 1${sep}… ${label} 2${sep}… ${label} 3${sep}…`;
+  $('exChap').textContent = `${label} 1.1${sep}… ${label} 2.1${sep}… ${label} 2.2${sep}…`;
+}
 
 let templates = [...DEFAULTS.templates];
 
@@ -53,6 +63,11 @@ topSel.value = String(s.topLevel);
 fillDepth(s.depth);
 for (const id of checkboxes) $(id).checked = s[id];
 $('autoDelaySec').value = s.autoDelaySec;
+$('captionLabels').value = s.captionLabels;
+$('captionSeparator').value = s.captionSeparator;
+document.querySelector(`input[name=captionMode][value=${s.captionMode}]`).checked = true;
+for (const id of ['captionLabels', 'captionSeparator']) $(id).addEventListener('input', updateCaptionExamples);
+updateCaptionExamples();
 renderLevels();
 
 topSel.addEventListener('change', () => {
@@ -67,6 +82,9 @@ $('save').addEventListener('click', async () => {
     depth: Number(depthSel.value),
     templates,
     autoDelaySec: Number($('autoDelaySec').value),
+    captionLabels: $('captionLabels').value,
+    captionSeparator: $('captionSeparator').value,
+    captionMode: document.querySelector('input[name=captionMode]:checked')?.value || 'document',
   };
   for (const id of checkboxes) partial[id] = $(id).checked;
   await saveSettings(partial);

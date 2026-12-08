@@ -35,6 +35,32 @@
     <tbody id="levels"></tbody>
   </table>
 
+  <h2>Figure and table captions</h2>
+  <label class="row"><input type="checkbox" id="captionsEnabled"> Number captions</label>
+  <p class="muted">A paragraph that starts with a label and a colon or full stop is a caption, e.g.
+    <code>Figure: Map of the area</code> → <code>Figure 3: Map of the area</code>.
+    Each label is counted separately.</p>
+  <label class="row">Labels (comma-separated):
+    <input type="text" id="captionLabels" style="flex:1"></label>
+  <label class="row">Text after the number:
+    <input type="text" id="captionSeparator" style="width:5em">
+    <span class="muted">e.g. <code>: </code> or <code> – </code></span></label>
+  <div class="row" role="radiogroup" aria-label="Caption numbering">
+    Numbering:
+    <label><input type="radio" name="captionMode" value="document"> Through the whole document
+      (<span id="exDoc"></span>)</label>
+  </div>
+  <div class="row" style="padding-left:5.2em">
+    <label><input type="radio" name="captionMode" value="chapter"> Restart in each chapter
+      (<span id="exChap"></span>)</label>
+  </div>
+
+  <h2>Cross-references</h2>
+  <label class="row"><input type="checkbox" id="referencesEnabled"> Replace <code>[[Title]]</code> with the number of that heading or caption</label>
+  <p class="muted">Type e.g. <code>see chapter [[Method]]</code> or <code>Figure [[Map of the area]]</code>.
+    The placeholder becomes the current number (<code>see chapter 2</code>) and is kept up to date.
+    References to skipped or deleted items show <code>??</code>.</p>
+
   <h2>Formatting</h2>
   <label class="row"><input type="checkbox" id="forceLeftAlign">
     Align numbered headings left with no indent (same as body text)</label>

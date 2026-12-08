@@ -5,44 +5,50 @@ import { loadSettings } from './settings.js';
 import { outlineDocument, planDocument, planMarks } from './numbering.js';
 import { ApiError, batchUpdate, docIdFromUrl, getDocument } from './docsApi.js';
 
-const running = new Map(); // docId -> Promise
-const rerunRequested = new Set(); // docIds edited while a run was in progress
+const running = new Map(); // docId -> Promise of the run in progress
 const autoTimers = new Map(); // tabId -> timeout id
 
-async function renumberOnce(docId, interactive) {
+function summary(plan, changed) {
+  const { numbered, captions, refs, broken, unresolved, off } = plan;
+  return { numbered, captions, refs, broken, unresolved, off, changed };
+}
+
+/**
+ * Read the document, plan and write. opts.mode: 'apply' | 'remove';
+ * opts.force: switch numbering back on if it was removed for this document.
+ */
+async function renumberOnce(docId, interactive, opts) {
   const settings = await loadSettings();
   for (let attempt = 0; attempt < 3; attempt++) {
     const doc = await getDocument(docId, interactive);
-    const plan = planDocument(doc, settings);
-    if (!plan.requests.length) return { numbered: plan.numbered, changed: 0 };
+    const plan = planDocument(doc, settings, opts);
+    if (!plan.requests.length) return summary(plan, 0);
     try {
       await batchUpdate(docId, plan.requests, doc.revisionId, interactive);
-      return { numbered: plan.numbered, changed: plan.changed };
+      return summary(plan, plan.changed);
     } catch (e) {
       // The document changed between read and write: read again and retry.
       const conflict = e instanceof ApiError && e.status === 400 && /revision/i.test(e.message);
       if (!conflict || attempt === 2) throw e;
     }
   }
-  return { numbered: 0, changed: 0 };
+  throw new Error('The document kept changing. Try again.');
 }
 
-async function renumber(docId, interactive) {
-  if (running.has(docId)) {
-    rerunRequested.add(docId);
-    return running.get(docId);
-  }
-  const task = (async () => {
-    try {
-      let result = await renumberOnce(docId, interactive);
-      while (rerunRequested.delete(docId)) result = await renumberOnce(docId, false);
-      return result;
-    } finally {
-      running.delete(docId);
-    }
-  })();
+/** Run jobs for the same document one after another. */
+async function exclusive(docId, job) {
+  const previous = running.get(docId) || Promise.resolve();
+  const task = previous.catch(() => {}).then(job);
   running.set(docId, task);
-  return task;
+  try {
+    return await task;
+  } finally {
+    if (running.get(docId) === task) running.delete(docId);
+  }
+}
+
+function renumber(docId, interactive, opts) {
+  return exclusive(docId, () => renumberOnce(docId, interactive, opts));
 }
 
 async function setBadge(tabId, text, title) {
@@ -55,13 +61,14 @@ async function setBadge(tabId, text, title) {
   }
 }
 
-async function renumberTab(tab, interactive) {
+async function renumberTab(tab, interactive, opts = {}) {
   const docId = docIdFromUrl(tab?.url);
   if (!docId) throw new Error('The active tab is not a Google Docs document.');
   await setBadge(tab.id, '…');
   try {
-    const result = await renumber(docId, interactive);
-    await setBadge(tab.id, '');
+    const result = await renumber(docId, interactive, opts);
+    const problems = result.broken.length + result.unresolved.length;
+    await setBadge(tab.id, problems ? '?' : '', problems ? `${problems} reference problem(s): open the popup` : '');
     return result;
   } catch (e) {
     await setBadge(tab.id, '!', `Numbering failed: ${e.message}`);
@@ -73,10 +80,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.type === 'renumber') {
     chrome.tabs
       .get(msg.tabId)
-      .then((tab) => renumberTab(tab, true))
+      .then((tab) => renumberTab(tab, true, { force: true }))
       .then((result) => sendResponse({ ok: true, ...result }))
       .catch((e) => sendResponse({ ok: false, error: e.message }));
     return true; // async response
+  }
+
+  if (msg?.type === 'removeAll') {
+    chrome.tabs
+      .get(msg.tabId)
+      .then((tab) => renumberTab(tab, true, { mode: 'remove' }))
+      .then((result) => sendResponse({ ok: true, ...result }))
+      .catch((e) => sendResponse({ ok: false, error: e.message }));
+    return true;
   }
 
   if (msg?.type === 'outline') {
@@ -102,8 +118,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         throw new Error('The document changed. Close and reopen the popup, then try again.');
       }
       const requests = planMarks(doc, msg.marks);
-      if (requests.length) await batchUpdate(docId, requests, doc.revisionId, true);
-      return renumberTab(tab, true);
+      if (requests.length) {
+        await exclusive(docId, () => batchUpdate(docId, requests, doc.revisionId, true));
+      }
+      return renumberTab(tab, true, { force: true });
     })()
       .then((result) => sendResponse({ ok: true, ...result }))
       .catch((e) => sendResponse({ ok: false, error: e.message }));
@@ -134,7 +152,7 @@ async function scheduleAuto(tab) {
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'renumber') return;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  renumberTab(tab, true).catch(() => {});
+  renumberTab(tab, true, { force: true }).catch(() => {});
 });
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
