@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Docs Heading Numbering",
+  "version": "1.0.0",
+  "description": "Multi-level heading numbering for Google Docs (1, 1.1, 1.1.1) with custom prefixes such as \"Chapter 1 –\".",
+  "permissions": ["identity", "storage", "tabs"],
+  "host_permissions": ["https://docs.googleapis.com/*"],
+  "oauth2": {
+    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/documents"]
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://docs.google.com/document/*"],
+      "js": ["src/content.js"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Docs Heading Numbering",
+    "default_popup": "src/popup.html"
+  },
+  "options_page": "src/options.html",
+  "commands": {
+    "renumber": {
+      "suggested_key": { "default": "Alt+Shift+N", "mac": "Alt+Shift+N" },
+      "description": "Renumber headings in the current Google Doc"
+    }
+  }
+}

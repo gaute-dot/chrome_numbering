@@ -1,0 +1,11 @@
+{
+  "name": "docs-heading-numbering",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension: multi-level heading numbering for Google Docs",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "make-key": "node tools/make-key.js"
+  }
+}
