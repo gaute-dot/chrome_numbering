@@ -106,6 +106,10 @@ chrome.commands.onCommand.addListener(async (command) => {
   renumberTab(tab, true).catch(() => {});
 });
 
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === 'install') chrome.tabs.create({ url: chrome.runtime.getURL('src/setup.html') });
+});
+
 chrome.tabs.onRemoved.addListener((tabId) => {
   clearTimeout(autoTimers.get(tabId));
   autoTimers.delete(tabId);

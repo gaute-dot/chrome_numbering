@@ -1,13 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Docs Heading Numbering",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Multi-level heading numbering for Google Docs (1, 1.1, 1.1.1) with custom prefixes such as \"Chapter 1 –\".",
-  "permissions": ["identity", "storage", "tabs"],
-  "host_permissions": ["https://docs.googleapis.com/*"],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzQwxA3X38wgp96kHQ/VcOgUMzDZl8e4Lu4is5+rp3eIdOk7VRupWsln6S6X+LH7GnuEG+uBv/9tHxr1sLP3wRjNiQ1vbn1uDBGeKa7b+e2kw5pU8WR4UoRPFUDHo99aC3WugXYo+suGnVJuSwRnHjEwzu9ooIv4A00VWIhJuywdIcevrfjQiQpvDa0xYkccGTwBd+tzX6WNnEZoA3Nr/F9Oeii6yctgukTJ+1r6DsRqMQgUShPJOQr/znPuc3ygfvlGr55j4B2JnR9FtdwqjHc+5F2b0CJh5BRp5VSNvTYwuIliQbNzwlIYj2xn0EWEukqRVZyUz64FFsFinIOPG3QIDAQAB",
+  "permissions": [
+    "identity",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://docs.googleapis.com/*"
+  ],
   "oauth2": {
     "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
-    "scopes": ["https://www.googleapis.com/auth/documents"]
+    "scopes": [
+      "https://www.googleapis.com/auth/documents"
+    ]
   },
   "background": {
     "service_worker": "src/background.js",
@@ -15,8 +24,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://docs.google.com/document/*"],
-      "js": ["src/content.js"],
+      "matches": [
+        "https://docs.google.com/document/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
       "all_frames": true,
       "match_about_blank": true,
       "run_at": "document_idle"
@@ -29,7 +42,10 @@
   "options_page": "src/options.html",
   "commands": {
     "renumber": {
-      "suggested_key": { "default": "Alt+Shift+N", "mac": "Alt+Shift+N" },
+      "suggested_key": {
+        "default": "Alt+Shift+N",
+        "mac": "Alt+Shift+N"
+      },
       "description": "Renumber headings in the current Google Doc"
     }
   }

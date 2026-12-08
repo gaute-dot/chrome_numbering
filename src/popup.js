@@ -17,7 +17,11 @@ autoBox.checked = settings.autoMode;
 hint.textContent = `Numbering Heading ${settings.topLevel}` +
   (settings.depth > 1 ? ` to Heading ${settings.topLevel + settings.depth - 1}` : '') + '.';
 
-if (!docIdFromUrl(tab?.url)) {
+const clientId = chrome.runtime.getManifest().oauth2?.client_id || '';
+if (clientId.startsWith('YOUR_CLIENT_ID')) {
+  runBtn.disabled = true;
+  setStatus('Setup not finished: click "Setup / test" below.', 'error');
+} else if (!docIdFromUrl(tab?.url)) {
   runBtn.disabled = true;
   setStatus('Open a Google Docs document to use this.');
 }
@@ -48,4 +52,9 @@ autoBox.addEventListener('change', async () => {
 document.getElementById('options').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
+});
+
+document.getElementById('setup').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: chrome.runtime.getURL('src/setup.html') });
 });

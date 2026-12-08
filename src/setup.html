@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Heading Numbering – Setup</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { max-width: 640px; margin: 24px auto; padding: 0 16px; }
+    .box { border: 1px solid #dadce0; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    .id { font: 16px/1.4 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .5px; }
+    .check { margin: 6px 0; }
+    .check::before { display: inline-block; width: 1.4em; }
+    .check.ok::before { content: "✔"; color: #188038; }
+    .check.bad::before { content: "✘"; color: #d93025; }
+    .check.wait::before { content: "…"; color: #5f6368; }
+    button.secondary { background: #fff; color: #1a73e8; border: 1px solid #dadce0; border-radius: 4px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Heading Numbering – Setup</h1>
+  <p>The extension needs a one-time Google Cloud setup so it is allowed to edit
+    Google Docs. Follow <strong>SETUP.md</strong> in the extension folder (also shown on
+    GitHub). This page gives the values needed and tests the result.</p>
+
+  <div class="box">
+    <h2>1. Extension ID</h2>
+    <p>Paste this as <strong>Item ID</strong> when creating the OAuth client (guide step B5).</p>
+    <p><span id="extId" class="id"></span>
+      <button id="copyId" class="secondary">Copy</button> <span id="copied" class="muted"></span></p>
+  </div>
+
+  <div class="box">
+    <h2>2. Client ID in manifest.json</h2>
+    <p id="clientState"></p>
+  </div>
+
+  <div class="box">
+    <h2>3. Test</h2>
+    <p><button id="test" class="primary">Test sign-in</button></p>
+    <div id="results"></div>
+  </div>
+
+  <p class="muted"><a href="options.html">Numbering settings</a></p>
+  <script type="module" src="setup.js"></script>
+</body>
+</html>

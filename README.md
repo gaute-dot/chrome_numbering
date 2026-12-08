@@ -41,60 +41,18 @@ Chapter 2 – Method              ← Heading 2 (new main number)
 
 ## One-time setup
 
-The extension uses the official Google Docs API. It needs its own OAuth client
-ID, which takes about 10 minutes to set up in Google Cloud.
+Follow **[SETUP.md](SETUP.md)**, a click-by-click guide (about 15 minutes, no
+terminal needed):
 
-### 1. Load the extension and note its ID
+- **A.** Download the extension and load it in Chrome.
+- **B.** Create a Google Cloud project, turn on the Google Docs API, and create
+  a Chrome extension Client ID.
+- **C.** Paste the Client ID into `manifest.json`, then test it.
 
-1. Download or clone this repository to a permanent folder.
-2. *(Recommended)* Make the extension ID permanent, so it stays the same if
-   the folder moves or the extension is installed on another computer:
-   ```bash
-   npm run make-key
-   ```
-   Paste the printed `"key": "…"` line into `manifest.json` at the top level.
-   Keep the generated `key.pem` private. It is ignored by git.
-3. Open `chrome://extensions`, switch on **Developer mode**, click
-   **Load unpacked** and select the repository folder.
-4. Copy the **ID** shown on the extension card (32 letters).
-
-### 2. Create the Google Cloud OAuth client
-
-Sign in to <https://console.cloud.google.com> with the Workspace account.
-
-1. **Create a project**, e.g. "Docs Heading Numbering".
-2. **APIs & Services → Library** → search for **Google Docs API** → **Enable**.
-3. **APIs & Services → OAuth consent screen** (or **Google Auth Platform →
-   Branding / Audience**):
-   - User type / Audience: **Internal**. Only users in the Workspace domain
-     can sign in, and Google doesn't need to verify the app.
-   - App name and support email: anything suitable.
-   - **Data access / Scopes:** add `https://www.googleapis.com/auth/documents`.
-4. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
-   - Application type: **Chrome extension**.
-   - Item ID: the extension ID from step 1.4.
-5. Copy the generated **Client ID** (`…apps.googleusercontent.com`).
-
-### 3. Put the client ID into the extension
-
-In `manifest.json`, replace the placeholder:
-
-```json
-"oauth2": {
-  "client_id": "1234567890-abc123.apps.googleusercontent.com",
-  ...
-}
-```
-
-Then click **Reload** on the extension card at `chrome://extensions`.
-Reload any Google Docs tabs that were already open.
-
-### 4. First run
-
-Open a Google Doc, click the extension icon, then **Renumber now**. Chrome asks
-once for permission to edit Google Docs. Chrome must be signed in with the
-Workspace account. If several accounts are used in Chrome, the extension uses
-the account of the current Chrome profile.
+The extension ID is fixed (`afjkeanddgkhbmdoohfmmgdgdbhefbkc`) on every
+computer. A **Setup** page opens after installation; it shows the ID with a
+Copy button and has a **Test sign-in** button that names the step to recheck
+if something is wrong.
 
 ## Usage
 
@@ -155,8 +113,9 @@ if a number or alignment is actually wrong.
 | `src/settings.js` | Settings defaults and storage (`chrome.storage.sync`) |
 | `src/content.js` | Activity detector on Docs pages (auto mode only) |
 | `src/popup.*`, `src/options.*`, `src/ui.css` | Toolbar popup and settings page |
+| `src/setup.*` | Setup page: extension ID, sign-in and API test |
+| `SETUP.md` | Click-by-click setup guide |
 | `test/numbering.test.js` | Unit tests (`npm test`, Node 18+) |
-| `tools/make-key.js` | Generates a fixed extension key/ID |
 
 ## Development
 
