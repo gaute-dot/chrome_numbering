@@ -36,6 +36,17 @@ Chapter 2 – Method              ← Heading 2 (new main number)
      `chrome://extensions/shortcuts`),
   3. the optional **auto mode**, which renumbers a few seconds after typing
      stops.
+- **Choose the numbered part of a document.** In the popup, pick a
+  **Start numbering at** heading (default: beginning of the document) and a
+  **Stop numbering at** heading (default: end of the document, no limit). The
+  stop heading and everything after it are not numbered. This keeps front
+  matter (title page, contents) and back matter (references, appendices)
+  unnumbered, even when they use the same heading styles.
+- **Skip single headings** inside the numbered part, e.g. "Acknowledgements".
+- The start, stop and skip choices are saved **inside the document** as hidden
+  markers. They follow the heading when text is edited or moved, apply to
+  everyone using the extension on that document, and don't affect other
+  documents.
 - Works in **every Google Doc** opened in Chrome, including documents that use
   tabs (each tab is numbered on its own).
 
@@ -62,6 +73,9 @@ if something is wrong.
    **Auto-renumber while editing** in the popup.
 3. Change levels, prefixes and formatting under **Settings** (link in the
    popup, or right-click the icon → *Options*).
+4. To number only part of the document, use **Numbered part of this
+   document** in the popup. Choose the start and stop headings, tick any
+   headings to skip, then click **Save and renumber**.
 
 Notes:
 - Empty headings are not numbered.

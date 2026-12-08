@@ -68,7 +68,7 @@ $('test').addEventListener('click', async () => {
   });
   const body = await resp.json().catch(() => ({}));
   const msg = body?.error?.message || '';
-  if (resp.status === 404 || resp.ok) {
+  if (resp.status === 404 || resp.status === 400 || resp.ok) {
     api.className = 'check ok';
     api.textContent = 'Google Docs API is enabled.';
     addCheck('All set. Open a Google Doc, click the extension icon and choose "Renumber now".', 'ok');

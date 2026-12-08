@@ -160,6 +160,25 @@ account, choose the **work account**.
 4. Optional: tick **Auto-renumber while editing** in the same popup.
 5. Change the prefix text (e.g. `Chapter {n} – `) and levels under
    **Settings** in the popup.
+6. To leave out the title page, contents or references, use **Numbered part
+   of this document** in the popup:
+   1. **Start numbering at:** choose the first heading to number, e.g.
+      "Introduction".
+   2. **Stop numbering at:** choose the first heading **not** to number, e.g.
+      "References". Leave it on **End of document** to number to the end.
+   3. Optional: open **Skip single headings** and tick headings that should
+      stay unnumbered, e.g. "Acknowledgements".
+   4. Click **Save and renumber**.
+
+## Updating to a new version
+
+1. Download the new ZIP as in step A1, and unzip it.
+2. Copy your own `manifest.json` line with the Client ID: open the **old**
+   `manifest.json`, copy the `"client_id": "…",` line, and paste it over the
+   same line in the **new** `manifest.json`. Save.
+3. Replace the contents of the old extension folder with the new files. Keep
+   the same folder, so Chrome finds it.
+4. Go to `chrome://extensions` and click the reload arrow ⟳ on the card.
 
 ---
 

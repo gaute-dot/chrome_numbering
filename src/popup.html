@@ -4,7 +4,19 @@
   <meta charset="utf-8">
   <title>Docs Heading Numbering</title>
   <link rel="stylesheet" href="ui.css">
-  <style>body { width: 280px; padding: 14px; }</style>
+  <style>
+    body { width: 340px; padding: 14px; }
+    fieldset { border: 1px solid #dadce0; border-radius: 8px; margin: 12px 0 0; padding: 8px 12px 10px; }
+    legend { font-weight: 600; padding: 0 4px; }
+    fieldset label { display: block; margin: 6px 0 2px; font-size: 12px; color: #5f6368; }
+    fieldset select { width: 100%; }
+    #skipList { max-height: 160px; overflow-y: auto; margin: 4px 0; }
+    #skipList label { display: flex; gap: 6px; align-items: baseline; color: #202124; font-size: 13px; margin: 3px 0; }
+    #skipList label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    details summary { cursor: pointer; font-size: 12px; color: #5f6368; margin-top: 8px; }
+    button.secondary { background: #fff; color: #1a73e8; border: 1px solid #dadce0; border-radius: 4px; padding: 6px 12px; font: inherit; cursor: pointer; margin-top: 10px; }
+    button.secondary:disabled { color: #9aa0a6; cursor: default; }
+  </style>
 </head>
 <body>
   <h1>Heading Numbering</h1>
@@ -12,6 +24,20 @@
   <div id="status" class="status" role="status"></div>
   <label class="row"><input type="checkbox" id="auto"> Auto-renumber while editing</label>
   <p class="muted" id="hint"></p>
+
+  <fieldset id="partBox" hidden>
+    <legend>Numbered part of this document</legend>
+    <label for="start">Start numbering at</label>
+    <select id="start"></select>
+    <label for="end">Stop numbering at (this heading and everything after it are not numbered)</label>
+    <select id="end"></select>
+    <details id="skipBox">
+      <summary>Skip single headings (<span id="skipCount">0</span>)</summary>
+      <div id="skipList"></div>
+    </details>
+    <button id="saveMarks" class="secondary" disabled>Save and renumber</button>
+  </fieldset>
+
   <p class="muted"><a href="#" id="options">Settings</a> · <a href="#" id="setup">Setup / test</a> · Shortcut: <span id="shortcut">Alt+Shift+N</span></p>
   <script type="module" src="popup.js"></script>
 </body>

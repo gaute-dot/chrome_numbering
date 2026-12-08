@@ -82,8 +82,8 @@ function paragraphText(p) {
   return s;
 }
 
-function collectRanges(namedRanges) {
-  const group = namedRanges?.[RANGE_NAME];
+function collectRanges(namedRanges, name = RANGE_NAME) {
+  const group = namedRanges?.[name];
   const out = [];
   for (const nr of group?.namedRanges || []) {
     for (const r of nr.ranges || []) {
@@ -170,20 +170,33 @@ function narrowSpan(span, text, pStart, settings) {
   return best ? { start: span.start + best.at, end: span.start + best.at + best.len } : span;
 }
 
-/**
- * Plan the requests for one body (one document tab).
- * @returns {{requests: object[], numbered: number, changed: number}}
- */
-export function planBody({ body, namedRanges, namedStyles, tabId }, settings) {
-  const withTab = (range) => (tabId ? { ...range, tabId } : range);
-  const paragraphs = collectParagraphs(body?.content, []);
-  const styles = namedStyleMap(namedStyles);
-  const ranges = collectRanges(namedRanges);
+/** Named ranges that mark the numbered part of a document (set from the popup). */
+export const START_NAME = 'chrome_numbering_start';
+export const END_NAME = 'chrome_numbering_end';
+export const SKIP_NAME = 'chrome_numbering_skip';
+export const MARK_NAMES = [START_NAME, END_NAME, SKIP_NAME];
 
+/** Indexes of paragraphs that overlap a named range with the given name. */
+function markedParagraphs(paragraphs, namedRanges, name) {
+  const out = new Set();
+  for (const r of collectRanges(namedRanges, name)) {
+    const idx = paragraphs.findIndex((p) => r.start < p.end && Math.max(r.end, r.start + 1) > p.start);
+    if (idx !== -1) out.add(idx);
+  }
+  return out;
+}
+
+/**
+ * Read one body (document tab): every paragraph with its heading level,
+ * current prefix spans, title text and whether it belongs to the numbered part.
+ */
+function analyzeBody({ body, namedRanges }, settings) {
+  const paragraphs = collectParagraphs(body?.content, []);
+  const ranges = collectRanges(namedRanges);
   const top = settings.topLevel;
   const bottom = Math.min(6, top + settings.depth - 1);
 
-  // Assign each named range to the paragraph that contains its start.
+  // Assign each prefix range to the paragraph that contains its start.
   const rangesByPara = new Map();
   const orphanIds = new Set();
   for (const r of ranges) {
@@ -195,18 +208,21 @@ export function planBody({ body, namedRanges, namedStyles, tabId }, settings) {
     }
   }
 
-  const counters = [0, 0, 0, 0, 0, 0];
-  const perParagraph = []; // ops per paragraph, in document order
-  let numbered = 0;
-  let changed = 0;
+  // Numbered part: from the start-marked heading (default: beginning) up to,
+  // but not including, the first end-marked heading after it (default: end).
+  const starts = markedParagraphs(paragraphs, namedRanges, START_NAME);
+  const ends = markedParagraphs(paragraphs, namedRanges, END_NAME);
+  const skips = markedParagraphs(paragraphs, namedRanges, SKIP_NAME);
+  const startIdx = starts.size ? Math.min(...starts) : 0;
+  const endIdx = Math.min(Infinity, ...[...ends].filter((i) => i > startIdx));
 
-  paragraphs.forEach((p, idx) => {
-    const ops = [];
+  const info = paragraphs.map((p, idx) => {
     const pStyle = p.paragraph.paragraphStyle || {};
     const type = pStyle.namedStyleType || 'NORMAL_TEXT';
     const hm = HEADING_RE.exec(type);
     const headingLevel = hm ? Number(hm[1]) : null;
-    const inRange = headingLevel !== null && headingLevel >= top && headingLevel <= bottom;
+    const numberableLevel = headingLevel !== null && headingLevel >= top && headingLevel <= bottom;
+    const included = numberableLevel && idx >= startIdx && idx < endIdx && !skips.has(idx);
 
     const text = paragraphText(p);
     const own = rangesByPara.get(idx) || [];
@@ -214,16 +230,43 @@ export function planBody({ body, namedRanges, namedStyles, tabId }, settings) {
     let spans = mergeSpans(
       own.map((r) => ({ start: r.start, end: Math.min(r.end, lastTextIndex) })),
     ).map((s) => narrowSpan(s, text, p.start, settings));
-    if (!own.length && inRange) spans = fallbackSpan(text, p.start, settings);
-
+    if (!own.length && included) spans = fallbackSpan(text, p.start, settings);
     const title = textWithout(text, p.start, spans).replace(/\n$/, '').trim();
+
+    return {
+      p, pStyle, type, headingLevel, numberableLevel, included, text, own, spans, title,
+      isStart: starts.has(idx), isEnd: ends.has(idx), isSkip: skips.has(idx),
+    };
+  });
+
+  return { info, orphanIds };
+}
+
+/**
+ * Plan the requests for one body (one document tab).
+ * @returns {{requests: object[], numbered: number, changed: number}}
+ */
+export function planBody(bodyTab, settings) {
+  const { tabId, namedStyles } = bodyTab;
+  const withTab = (range) => (tabId ? { ...range, tabId } : range);
+  const styles = namedStyleMap(namedStyles);
+  const top = settings.topLevel;
+  const { info, orphanIds } = analyzeBody(bodyTab, settings);
+
+  const counters = [0, 0, 0, 0, 0, 0];
+  const perParagraph = []; // ops per paragraph, in document order
+  let numbered = 0;
+  let changed = 0;
+
+  for (const { p, pStyle, type, headingLevel, included, text, own, spans, title } of info) {
+    const ops = [];
 
     if (headingLevel !== null && headingLevel < top && settings.restartOnHigherHeading) {
       counters.fill(0);
     }
 
     let desired = null;
-    if (inRange && title) {
+    if (included && title) {
       const k = headingLevel - top;
       counters[k] += 1;
       for (let j = k + 1; j < counters.length; j++) counters[j] = 0;
@@ -294,7 +337,7 @@ export function planBody({ body, namedRanges, namedStyles, tabId }, settings) {
 
     if (paragraphChanged) changed += 1;
     perParagraph.push(ops);
-  });
+  }
 
   // Apply from the end of the document backwards so earlier indices stay valid.
   const requests = [...orphanIds].map((id) => ({ deleteNamedRange: { namedRangeId: id } }));
@@ -302,9 +345,74 @@ export function planBody({ body, namedRanges, namedStyles, tabId }, settings) {
   return { requests, numbered, changed };
 }
 
+/** Key that identifies a heading between reading the outline and saving marks. */
+function headingKey(tabId, start) {
+  return `${tabId || ''}@${start}`;
+}
+
+/**
+ * List all headings (Heading 1–6) for the popup's start/stop/skip pickers.
+ */
+export function outlineDocument(doc, settings) {
+  const headings = [];
+  for (const b of bodiesOf(doc)) {
+    const { info } = analyzeBody(b, settings);
+    for (const h of info) {
+      if (h.headingLevel === null || !h.title) continue;
+      headings.push({
+        key: headingKey(b.tabId, h.p.start),
+        tabTitle: b.tabTitle || '',
+        level: h.headingLevel,
+        title: h.title,
+        numberable: h.numberableLevel,
+        isStart: h.isStart,
+        isEnd: h.isEnd,
+        isSkip: h.isSkip,
+      });
+    }
+  }
+  return { revisionId: doc.revisionId, headings };
+}
+
+/**
+ * Requests that replace the start/stop/skip markers with new ones.
+ * @param {{start?: string|null, end?: string|null, skip?: string[]}} marks heading keys
+ */
+export function planMarks(doc, marks) {
+  const requests = [];
+  const create = [];
+  const wanted = [
+    ...(marks.start ? [[marks.start, START_NAME]] : []),
+    ...(marks.end ? [[marks.end, END_NAME]] : []),
+    ...(marks.skip || []).map((k) => [k, SKIP_NAME]),
+  ];
+  const found = new Set();
+  for (const b of bodiesOf(doc)) {
+    for (const name of MARK_NAMES) {
+      for (const nr of b.namedRanges?.[name]?.namedRanges || []) {
+        requests.push({ deleteNamedRange: { namedRangeId: nr.namedRangeId } });
+      }
+    }
+    for (const p of collectParagraphs(b.body?.content, [])) {
+      const key = headingKey(b.tabId, p.start);
+      for (const [k, name] of wanted) {
+        if (k !== key) continue;
+        found.add(k);
+        const range = { startIndex: p.start, endIndex: Math.max(p.start + 1, p.end - 1) };
+        create.push({ createNamedRange: { name, range: b.tabId ? { ...range, tabId: b.tabId } : range } });
+      }
+    }
+  }
+  const missing = wanted.filter(([k]) => !found.has(k));
+  if (missing.length) throw new Error('The document changed. Close and reopen the popup, then try again.');
+  return [...new Set(requests.map((r) => JSON.stringify(r)))].map((r) => JSON.parse(r)).concat(create);
+}
+
 function flattenTabs(tabs, out = []) {
   for (const t of tabs || []) {
-    if (t.documentTab) out.push({ tabId: t.tabProperties?.tabId, ...t.documentTab });
+    if (t.documentTab) {
+      out.push({ tabId: t.tabProperties?.tabId, tabTitle: t.tabProperties?.title, ...t.documentTab });
+    }
     flattenTabs(t.childTabs, out);
   }
   return out;
@@ -314,12 +422,15 @@ function flattenTabs(tabs, out = []) {
  * Plan requests for a whole document. Works with documents fetched with or
  * without `includeTabsContent=true`. Each tab is numbered independently.
  */
-export function planDocument(doc, settings) {
-  const bodies = doc.tabs?.length
+function bodiesOf(doc) {
+  return doc.tabs?.length
     ? flattenTabs(doc.tabs)
     : [{ body: doc.body, namedRanges: doc.namedRanges, namedStyles: doc.namedStyles }];
+}
+
+export function planDocument(doc, settings) {
   const result = { requests: [], numbered: 0, changed: 0 };
-  for (const b of bodies) {
+  for (const b of bodiesOf(doc)) {
     const r = planBody(b, settings);
     result.requests.push(...r.requests);
     result.numbered += r.numbered;

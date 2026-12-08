@@ -2,7 +2,7 @@
 // automatically after typing pauses in a Google Doc (auto mode).
 
 import { loadSettings } from './settings.js';
-import { planDocument } from './numbering.js';
+import { outlineDocument, planDocument, planMarks } from './numbering.js';
 import { ApiError, batchUpdate, docIdFromUrl, getDocument } from './docsApi.js';
 
 const running = new Map(); // docId -> Promise
@@ -77,6 +77,37 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .then((result) => sendResponse({ ok: true, ...result }))
       .catch((e) => sendResponse({ ok: false, error: e.message }));
     return true; // async response
+  }
+
+  if (msg?.type === 'outline') {
+    (async () => {
+      const tab = await chrome.tabs.get(msg.tabId);
+      const docId = docIdFromUrl(tab.url);
+      if (!docId) throw new Error('The active tab is not a Google Docs document.');
+      const [doc, settings] = await Promise.all([getDocument(docId, true), loadSettings()]);
+      return outlineDocument(doc, settings);
+    })()
+      .then((outline) => sendResponse({ ok: true, ...outline }))
+      .catch((e) => sendResponse({ ok: false, error: e.message }));
+    return true;
+  }
+
+  if (msg?.type === 'setMarks') {
+    (async () => {
+      const tab = await chrome.tabs.get(msg.tabId);
+      const docId = docIdFromUrl(tab.url);
+      if (!docId) throw new Error('The active tab is not a Google Docs document.');
+      const doc = await getDocument(docId, true);
+      if (doc.revisionId !== msg.revisionId) {
+        throw new Error('The document changed. Close and reopen the popup, then try again.');
+      }
+      const requests = planMarks(doc, msg.marks);
+      if (requests.length) await batchUpdate(docId, requests, doc.revisionId, true);
+      return renumberTab(tab, true);
+    })()
+      .then((result) => sendResponse({ ok: true, ...result }))
+      .catch((e) => sendResponse({ ok: false, error: e.message }));
+    return true;
   }
 
   if (msg?.type === 'activity' && sender.tab?.id !== undefined) {
