@@ -1,0 +1,71 @@
+name: Chrome Web Store release
+
+# Runs when a GitHub release is published (tag like v1.4.0):
+# tests, builds the store ZIP, attaches it to the release, then uploads it to
+# the Chrome Web Store and submits it for review (once set up, see PUBLISHING.md).
+# Can also be started by hand from the Actions tab.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to do
+        type: choice
+        options:
+          - build only
+          - check connection
+          - build and publish
+        default: build only
+      version:
+        description: Version, e.g. 1.4.0 (empty = version in manifest.json)
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build store package
+        id: build
+        env:
+          VERSION: ${{ github.event.release.tag_name || inputs.version }}
+        run: node scripts/build-store.mjs "$VERSION"
+
+      - name: Attach package to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: gh release upload "$TAG" "$ZIP" --clobber
+
+      - name: Keep package as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-package-${{ steps.build.outputs.version }}
+          path: ${{ steps.build.outputs.zip }}
+
+      - name: Check connection to the Chrome Web Store
+        if: inputs.mode == 'check connection'
+        env:
+          CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+        run: node scripts/cws-publish.mjs --check
+
+      - name: Upload to the Chrome Web Store and submit for review
+        if: github.event_name == 'release' || inputs.mode == 'build and publish'
+        env:
+          CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: node scripts/cws-publish.mjs "$ZIP"

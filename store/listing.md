@@ -1,0 +1,139 @@
+# Chrome Web Store listing texts
+
+Copy each block into the matching field in the Developer Dashboard
+(see `PUBLISHING.md`, step 6). Text in **[BRACKETS]** must be replaced.
+
+---
+
+## Store listing tab
+
+**Name** (taken from the package): `Docs Heading Numbering`
+
+**Summary** (taken from the package):
+```
+Numbering for Google Docs: headings (1, 1.1, 1.1.1), figure and table captions, and self-updating cross-references.
+```
+
+**Description:**
+```
+Automatic, multi-level numbering for Google Docs – for reports, theses and papers.
+
+HEADINGS
+• Heading 2 → 1, Heading 3 → 1.1, Heading 4 → 1.1.1 (levels are configurable)
+• Custom text per level, e.g. "Chapter 1 – Introduction" or "Kapittel 1: Innledning"
+• Numbered headings are aligned left with the body text
+
+FIGURES AND TABLES
+• Write "Figure: Map of the area" – it becomes "Figure 3: Map of the area"
+• Numbering through the whole document (Figure 1, 2, 3) or per chapter (Figure 2.1, 2.2)
+• Labels can be changed, e.g. Figur / Tabell
+
+CROSS-REFERENCES
+• Write "see chapter [[Method]]" – it becomes "see chapter 2"
+• References stay correct when chapters and figures move
+• Missing or skipped targets are flagged
+
+ONLY THE PART THAT BELONGS TO THE PAPER
+• Choose where numbering starts and stops (e.g. from "Introduction" to before "References")
+• Skip single headings or captions (e.g. "Acknowledgements")
+• Choices are stored invisibly in the document
+
+UPDATING
+• One click, a keyboard shortcut (Alt+Shift+N), or automatically while you type
+• "Remove all numbers" takes everything out again
+
+Works through Google's official Google Docs API. No data is sent anywhere else.
+```
+
+**Category:** `Productivity` → `Workflow & Planning` (or the closest
+productivity category offered).
+
+**Language:** `English`
+
+**Graphic assets** (files in the `store` folder of this repository):
+- Store icon: `icons/icon128.png`
+- Screenshots: `store/screenshot-1.png`, `store/screenshot-2.png`
+- Small promo tile: `store/promo-small.png`
+
+**Official URL:** leave empty. **Homepage URL / Support URL:** optional, e.g.
+the company intranet page or the GitHub repository if colleagues can open it.
+
+---
+
+## Privacy tab
+
+**Single purpose description:**
+```
+Numbers headings, figure and table captions, and cross-references in the Google Docs document the user is working in, and keeps those numbers up to date.
+```
+
+**Permission justifications:**
+
+`identity`
+```
+Signs the user in with Chrome's built-in Google sign-in to get permission to read and update the current Google Docs document through the official Google Docs API.
+```
+
+`storage`
+```
+Stores the user's numbering settings (heading levels, prefix texts, caption options, auto mode) with chrome.storage.
+```
+
+`tabs`
+```
+Reads the URL of the active tab to find the ID of the Google Docs document to number, and opens the extension's setup page after installation.
+```
+
+Host permission `https://docs.googleapis.com/*`
+```
+Calls the official Google Docs API to read the current document's structure and write the updated numbers.
+```
+
+Content script on `https://docs.google.com/document/*` (may be listed under host permissions):
+```
+Optional auto mode: notices that the user typed, pasted or clicked in a Google Docs document, so numbering can be updated after a short pause. It does not read keys, text or page content.
+```
+
+**Remote code:** `No, I am not using remote code.`
+
+**Data usage – what user data is collected:** tick **Website content**
+(the document's text and structure are read through the Google Docs API to
+calculate numbers). Leave all other categories unticked.
+
+Explanation if a text field is offered:
+```
+Document content is read through the Google Docs API only to calculate and write numbers into that same document. It is not stored by the extension and not sent anywhere except Google's API.
+```
+
+**Certifications:** tick all three:
+- I do not sell or transfer user data to third parties, outside of the approved use cases
+- I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+- I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+**Privacy policy URL:** the public link to the published privacy policy
+(`PUBLISHING.md`, step 5).
+
+---
+
+## Distribution tab
+
+- **Payments:** Free of charge
+- **Visibility:** **Private** → **[YOUR DOMAIN]** (everyone in the company's
+  Google Workspace domain)
+- **Distribution regions:** All regions
+
+---
+
+## Test instructions (for Google's reviewers, if the dashboard asks)
+
+```
+This extension is published privately for our Google Workspace domain. Sign-in uses an OAuth client of type "Internal", so only accounts in our domain can authorize it.
+
+How it works:
+1. Open a Google Docs document and format some paragraphs as Heading 2 and Heading 3. Add a paragraph "Figure: Example" and a sentence containing [[Example]].
+2. Click the extension icon, then "Renumber now". Headings become "Chapter 1 – …", "1.1 …", the caption becomes "Figure 1: Example" and [[Example]] becomes "1".
+3. "Settings" (in the popup) shows the configuration page. "Remove all numbers" removes the numbering again.
+
+Without a domain account, the popup, settings page and setup page can still be opened and inspected. The extension only communicates with docs.googleapis.com.
+Contact: [CONTACT EMAIL]
+```

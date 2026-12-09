@@ -79,6 +79,29 @@ computer. A **Setup** page opens after installation; it shows the ID with a
 Copy button and has a **Test sign-in** button that names the step to recheck
 if something is wrong.
 
+## Publishing in the Chrome Web Store
+
+Follow **[PUBLISHING.md](PUBLISHING.md)**, a click-by-click guide covering:
+developer registration, trader declaration, first upload, the store listing
+(texts in [`store/listing.md`](store/listing.md), images in `store/` and
+`icons/`), private publishing to the company domain, and automatic updates.
+
+After setup, publishing a **GitHub release** (tag like `v1.4.0`) runs
+[`.github/workflows/release.yml`](.github/workflows/release.yml). It tests,
+builds the store ZIP (`scripts/build-store.mjs`), attaches it to the release,
+uploads it and submits it for review (`scripts/cws-publish.mjs`). Chrome then
+updates everyone's copy after approval.
+
+**Trader or non-trader:** the EU Digital Services Act requires every Chrome
+Web Store developer to declare this. An extension published by or for a
+company counts as published for business purposes, so **Trader** with the
+company's details is the fitting choice. The verified details are shown on
+the store page, which only people in the company domain can see when the
+extension is published privately. A group publisher keeps personal details
+out of view. This is not legal advice; the company can confirm it.
+
+Privacy policy: [PRIVACY.md](PRIVACY.md).
+
 ## Usage
 
 1. Format headings with the normal Docs styles (Heading 2, Heading 3, …).
@@ -147,6 +170,11 @@ if a number or alignment is actually wrong.
 | `src/popup.*`, `src/options.*`, `src/ui.css` | Toolbar popup and settings page |
 | `src/setup.*` | Setup page: extension ID, sign-in and API test |
 | `SETUP.md` | Click-by-click setup guide |
+| `PUBLISHING.md`, `PRIVACY.md`, `store/` | Chrome Web Store guide, privacy policy, listing texts and images |
+| `store-config.json` | Store Client ID, extension ID and publisher ID (not secret) |
+| `scripts/build-store.mjs`, `scripts/zip.mjs` | Builds the store ZIP |
+| `scripts/cws-publish.mjs`, `.github/workflows/release.yml` | Automatic upload to the Chrome Web Store |
+| `icons/` | Extension icons (`icon.svg` is the source) |
 | `test/*.test.js`, `test/sim.js` | Unit tests and a small document simulator (`npm test`, Node 18+) |
 
 ## Development
