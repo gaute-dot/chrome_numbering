@@ -4,8 +4,8 @@
 
 Docs Heading Numbering ("the extension") is a Chrome extension that numbers
 headings, figure and table captions and cross-references in Google Docs
-documents. It is published by **[COMPANY NAME]** for use within
-**[COMPANY NAME]**.
+documents. It is published by Moderskipet AS for use within
+Moderskipet AS.
 
 ## What the extension accesses
 
@@ -52,5 +52,5 @@ Google account, open <https://myaccount.google.com/permissions> and remove
 
 ## Contact
 
-Questions about this policy: **[CONTACT EMAIL]**, **[COMPANY NAME]**,
-**[COMPANY ADDRESS]**.
+Questions about this policy: gaute@moderskipet.no, Moderskipet AS,
+Trudvangveien 6b, 0364 Oslo, Norway.
