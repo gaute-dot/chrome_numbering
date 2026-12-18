@@ -46,6 +46,12 @@ UPDATING
 Works through Google's official Google Docs API. No data is sent anywhere else.
 
 Free to use. If it saves you time: https://buymeacoffee.com/gautebiversen
+
+DISCLAIMER
+Docs Heading Numbering is experimental software, provided "as is" without warranty of any kind. It edits your documents directly through the Google Docs API. Check the result, and use Google Docs' version history (File → Version history) to undo changes if needed. Use is at your own discretion and risk. The developer accepts no responsibility for lost or changed content, or any other damage resulting from its use.
+
+ANSVARSFRASKRIVELSE
+Docs Heading Numbering er eksperimentell programvare som leveres «som den er», uten noen form for garanti. Den endrer dokumentene dine direkte via Google Docs API. Kontroller resultatet, og bruk versjonsloggen i Google Dokumenter (Fil → Versjonslogg) for å angre endringer ved behov. Bruk skjer etter eget skjønn og på egen risiko. Utvikleren tar ikke ansvar for tapt eller endret innhold eller annen skade som følge av bruken.
 ```
 
 **Category:** `Productivity` → `Workflow & Planning` (or the closest
