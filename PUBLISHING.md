@@ -93,7 +93,7 @@ page.
 
 ### Step 5. Fill in and publish the privacy policy
 The policy is the file `PRIVACY.md`, published from the repository.
-1. Open <https://github.com/gaute-dot/chrome_numbering/blob/claude/vibrant-cray-obof2t/PRIVACY.md>.
+1. Open <https://github.com/gaute-dot/chrome_numbering/blob/unleashed/vibrant-cray-obof2t/PRIVACY.md>.
 2. Click the pencil icon ✏️ (**Edit this file**) at the top right of the text.
 3. Replace `[COMPANY NAME]`, `[CONTACT EMAIL]` and `[COMPANY ADDRESS]` with
    the company's details. Use the same ones as the trader details.
@@ -138,7 +138,7 @@ Google Cloud.
 6. Click **Create**, and copy the **Client ID**.
 
 **7b. Save the three IDs in the repository**
-1. Open <https://github.com/gaute-dot/chrome_numbering/blob/claude/vibrant-cray-obof2t/store-config.json>.
+1. Open <https://github.com/gaute-dot/chrome_numbering/blob/unleashed/vibrant-cray-obof2t/store-config.json>.
 2. Click the pencil icon ✏️ (**Edit this file**).
 3. Fill in the three values between the quotes:
    ```json
