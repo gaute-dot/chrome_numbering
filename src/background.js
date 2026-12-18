@@ -188,7 +188,12 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
-  if (reason === 'install') chrome.tabs.create({ url: chrome.runtime.getURL('src/setup.html') });
+  if (reason !== 'install') return;
+  // Store version (sign-in built in): a short welcome page. Developer copy
+  // without a client ID: the setup page that walks through Google Cloud.
+  const clientId = chrome.runtime.getManifest().oauth2?.client_id || '';
+  const page = !clientId || clientId.startsWith('YOUR_CLIENT_ID') ? 'src/setup.html' : 'src/welcome.html';
+  chrome.tabs.create({ url: chrome.runtime.getURL(page) });
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
