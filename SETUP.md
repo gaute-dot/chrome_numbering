@@ -19,7 +19,7 @@ afjkeanddgkhbmdoohfmmgdgdbhefbkc
 
 **A1. Download the files**
 1. Open
-   <https://github.com/gaute-dot/chrome_numbering/tree/claude/vibrant-cray-obof2t>
+   <https://github.com/gaute-dot/chrome_numbering/tree/unleashed/vibrant-cray-obof2t>
 2. Click the green **Code** button.
 3. Click **Download ZIP**.
 
