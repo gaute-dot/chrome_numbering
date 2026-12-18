@@ -2,59 +2,190 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Docs Heading Numbering – Welcome</title>
-  <link rel="stylesheet" href="ui.css">
   <style>
-    body { max-width: 640px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
-    h1 { display: flex; align-items: center; gap: 12px; }
-    h1 img { width: 40px; height: 40px; }
-    ol li { margin: 6px 0; }
-    .example { border: 1px solid #dadce0; border-radius: 8px; padding: 10px 16px; margin: 12px 0; }
-    .example p { margin: 4px 0; }
-    code { background: #f1f3f4; padding: 1px 4px; border-radius: 3px; }
+    :root {
+      --bg: #0a0c11;
+      --panel: rgba(255, 255, 255, 0.035);
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #e8eaf0;
+      --dim: #9aa1b2;
+      --faint: #646b7c;
+      --accent: #7aa7ff;
+      --accent-2: #a58bff;
+      --sans: "Inter", "SF Pro Display", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0; color: var(--text); font: 15px/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(122, 167, 255, 0.16), transparent 60%),
+        radial-gradient(700px 500px at 100% 10%, rgba(165, 139, 255, 0.12), transparent 60%),
+        var(--bg);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font: 13px var(--mono); color: #c9d6ff; background: rgba(122, 167, 255, 0.1);
+      padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 28px 56px; }
+
+    /* Top bar */
+    .top { display: flex; align-items: center; gap: 12px; }
+    .top img { width: 32px; height: 32px; border-radius: 8px; box-shadow: 0 0 24px rgba(122, 167, 255, 0.35); }
+    .top .name { font-weight: 600; letter-spacing: 0.2px; }
+    .pill { margin-left: auto; font-size: 12px; color: #b8f5c8; border: 1px solid rgba(120, 230, 150, 0.3);
+      background: rgba(120, 230, 150, 0.08); padding: 4px 10px; border-radius: 999px; }
+    .pill::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: #6ee38f; margin-right: 7px; vertical-align: 1px; box-shadow: 0 0 8px #6ee38f; }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; margin: 72px 0 80px; }
+    .eyebrow { font: 12px var(--mono); letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+    h1 { font-size: 52px; line-height: 1.05; letter-spacing: -1.6px; margin: 14px 0 18px; font-weight: 700; }
+    h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--dim); font-size: 17px; max-width: 30em; margin: 0; }
+
+    /* Demo document */
+    .demo { position: relative; background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.06); }
+    .demo::after { content: ""; position: absolute; inset: -1px; border-radius: 16px; pointer-events: none;
+      background: radial-gradient(400px 120px at 50% 0%, rgba(122,167,255,0.12), transparent 70%); }
+    .bar { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.12); }
+    .btn { margin-left: auto; font-size: 11.5px; font-weight: 600; color: #0a0c11; background: var(--accent);
+      padding: 5px 11px; border-radius: 6px; animation: press 7s infinite both; }
+    .doc .h { display: flex; align-items: baseline; white-space: nowrap; margin: 9px 0; }
+    .doc .h2 { font-size: 18px; font-weight: 650; margin-top: 16px; }
+    .doc .h2:first-child { margin-top: 0; }
+    .doc .h3 { font-size: 14.5px; color: #cfd3dd; padding-left: 14px; }
+    .doc .h4 { font-size: 13px; color: var(--dim); padding-left: 28px; }
+    .doc .txt { height: 7px; border-radius: 4px; background: rgba(255,255,255,0.06); margin: 8px 0 8px 14px; }
+    .num { display: inline-block; overflow: hidden; color: var(--accent); font-variant-numeric: tabular-nums;
+      max-width: 0; opacity: 0; animation: reveal 7s infinite both; animation-delay: var(--d, 0s); }
+    .h2 .num { color: #fff; }
+    @keyframes reveal {
+      0%, 20% { max-width: 0; opacity: 0; filter: blur(4px); }
+      30%, 86% { max-width: 9em; opacity: 1; filter: blur(0); }
+      94%, 100% { max-width: 0; opacity: 0; filter: blur(4px); }
+    }
+    @keyframes press {
+      0%, 12%, 22%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(122,167,255,0); }
+      16% { transform: scale(0.94); box-shadow: 0 0 0 6px rgba(122,167,255,0.25); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .num, .btn { animation: none; }
+      .num { max-width: 9em; opacity: 1; }
+    }
+
+    /* Sections */
+    .label { font: 12px var(--mono); letter-spacing: 2px; text-transform: uppercase; color: var(--faint); margin: 0 0 18px; }
+    section { margin: 0 0 72px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+    .step .n { font: 600 13px var(--mono); color: var(--accent); }
+    .card h3, .feature h3 { font-size: 16px; margin: 10px 0 6px; font-weight: 600; letter-spacing: -0.2px; }
+    .card p, .feature p { margin: 0; color: var(--dim); font-size: 14px; }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line);
+      border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .feature { background: #0d1016; padding: 22px; }
+    .feature .ic { min-width: 30px; width: max-content; padding: 0 7px; height: 30px; white-space: nowrap; border-radius: 8px; display: grid; place-items: center;
+      font: 600 13px var(--mono); color: var(--accent);
+      background: rgba(122,167,255,0.1); border: 1px solid rgba(122,167,255,0.2); }
+
+    /* Footer */
+    .disclaimer { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; color: var(--faint); font-size: 12.5px;
+      line-height: 1.6; border-top: 1px solid var(--line); padding-top: 28px; }
+    .disclaimer b { color: var(--dim); font-weight: 600; display: block; margin-bottom: 6px; }
+    .disclaimer p { margin: 0; }
+    footer { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; margin-top: 36px; font-size: 14px; }
+    footer .coffee { margin-left: auto; color: #ffd58a; border: 1px solid rgba(255, 213, 138, 0.3);
+      background: rgba(255, 213, 138, 0.06); padding: 8px 14px; border-radius: 999px; }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; margin: 48px 0 56px; }
+      h1 { font-size: 40px; }
+      .steps, .features, .disclaimer { grid-template-columns: 1fr; }
+      footer .coffee { margin-left: 0; }
+    }
   </style>
 </head>
 <body>
-  <h1><img src="../icons/icon128.png" alt=""> Docs Heading Numbering is installed</h1>
-  <p>It numbers headings, figure and table captions, and cross-references in Google Docs.</p>
+  <div class="wrap">
+    <div class="top">
+      <img src="../icons/icon128.png" alt="">
+      <span class="name">Docs Heading Numbering</span>
+      <span class="pill">Installed</span>
+    </div>
 
-  <h2>Get started</h2>
-  <ol>
-    <li>Open a Google Docs document, or reload one that is already open.</li>
-    <li>Format chapter headings as <b>Heading 2</b>, sections as <b>Heading 3</b> and subsections as
-      <b>Heading 4</b>. Type only the title, without a number.</li>
-    <li>Click <b>Numbering ▾</b> at the right end of the Docs menu bar (or the extension icon in the
-      Chrome toolbar), then <b>Renumber now</b>. The first time, Google asks you to allow access to
-      your documents.</li>
-  </ol>
-  <div class="example">
-    <p><b>Chapter 1 – Introduction</b></p>
-    <p>&nbsp;&nbsp;1.1 Background</p>
-    <p>&nbsp;&nbsp;&nbsp;&nbsp;1.1.1 Earlier work</p>
-    <p><b>Chapter 2 – Method</b></p>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">For Google Docs</div>
+        <h1>Structure that <span class="grad">numbers itself.</span></h1>
+        <p class="lead">Chapters, sections, figures, tables and cross-references, numbered in one click
+          and kept in order as your document grows.</p>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="btn">Renumber now</span></div>
+        <div class="doc">
+          <div class="h h2"><span class="num" style="--d:0s">Chapter 1 –&nbsp;</span>Introduction</div>
+          <div class="txt" style="width:82%"></div>
+          <div class="h h3"><span class="num" style="--d:.12s">1.1&nbsp;</span>Background</div>
+          <div class="h h4"><span class="num" style="--d:.24s">1.1.1&nbsp;</span>Earlier work</div>
+          <div class="txt" style="width:64%"></div>
+          <div class="h h2"><span class="num" style="--d:.36s">Chapter 2 –&nbsp;</span>Method</div>
+          <div class="h h3"><span class="num" style="--d:.48s">2.1&nbsp;</span>Data</div>
+          <div class="h h4" style="color:#9aa1b2"><span class="num" style="--d:.6s">Figure 1:&nbsp;</span>Overview</div>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <p class="label">Get started</p>
+      <div class="steps">
+        <div class="card step"><span class="n">01</span><h3>Open a document</h3>
+          <p>Open a Google Doc, or reload one that is already open.</p></div>
+        <div class="card step"><span class="n">02</span><h3>Use heading styles</h3>
+          <p>Heading 2 for chapters, Heading 3 for sections, Heading 4 below. Type only the title.</p></div>
+        <div class="card step"><span class="n">03</span><h3>Renumber</h3>
+          <p>Click <b>Numbering ▾</b> by the Docs menus, then <b>Renumber now</b>. Google asks for access the first time.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <p class="label">Good to know</p>
+      <div class="features">
+        <div class="feature"><div class="ic">Fig</div><h3>Captions</h3>
+          <p>Write <code>Figure: Text</code> or <code>Table: Text</code> on its own line.</p></div>
+        <div class="feature"><div class="ic">[[ ]]</div><h3>Cross-references</h3>
+          <p><code>[[Heading text]]</code> becomes its number and follows when chapters move.</p></div>
+        <div class="feature"><div class="ic">↦</div><h3>Numbered part</h3>
+          <p>Choose where numbering starts and stops, and skip single headings.</p></div>
+        <div class="feature"><div class="ic">↻</div><h3>Auto mode</h3>
+          <p>Optional. Updates while you type, in documents you have numbered. Pause it per document.</p></div>
+        <div class="feature"><div class="ic">⌥</div><h3>Shortcut</h3>
+          <p><code>Alt+Shift+N</code> renumbers the current document.</p></div>
+        <div class="feature"><div class="ic">Aa</div><h3>Your style</h3>
+          <p>Prefixes like <code>Chapter {n} – </code> and levels in the <a href="options.html">settings</a>.</p></div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <div><b>Disclaimer</b><p>Docs Heading Numbering is experimental software, provided "as is" without warranty of any kind. It edits your documents directly through the Google Docs API. Check the result, and use Google Docs' version history (File → Version history) to undo changes if needed. Use is at your own discretion and risk. The developer accepts no responsibility for lost or changed content, or any other damage resulting from its use.</p></div>
+      <div lang="nb"><b>Ansvarsfraskrivelse</b><p>Docs Heading Numbering er eksperimentell programvare som leveres «som den er», uten noen form for garanti. Den endrer dokumentene dine direkte via Google Docs API. Kontroller resultatet, og bruk versjonsloggen i Google Dokumenter (Fil → Versjonslogg) for å angre endringer ved behov. Bruk skjer etter eget skjønn og på egen risiko. Utvikleren tar ikke ansvar for tapt eller endret innhold eller annen skade som følge av bruken.</p></div>
+    </div>
+
+    <footer>
+      <a href="options.html">Settings</a>
+      <a href="setup.html">Setup / test sign-in</a>
+      <a class="coffee" href="https://buymeacoffee.com/gautebiversen" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+    </footer>
   </div>
-
-  <h2>Good to know</h2>
-  <ul>
-    <li><b>Captions:</b> write <code>Figure: Caption text</code> or <code>Table: Caption text</code>
-      on its own line.</li>
-    <li><b>References:</b> write <code>[[exact heading or caption text]]</code> and it becomes the
-      number, which stays correct when chapters move.</li>
-    <li><b>Numbered part:</b> in the panel, choose where numbering starts and stops, and skip single
-      headings.</li>
-    <li><b>Auto mode</b> (optional, in the panel) updates numbers while you type, only in documents
-      you have numbered once. It can be paused per document.</li>
-    <li><b>Shortcut:</b> Alt+Shift+N renumbers the current document.</li>
-    <li>Prefixes such as <code>Chapter {n} – </code> and the heading levels can be changed in the
-      <a href="options.html">settings</a>.</li>
-  </ul>
-
-  <h2>Disclaimer / Ansvarsfraskrivelse</h2>
-  <p class="muted">Docs Heading Numbering is experimental software, provided &quot;as is&quot; without warranty of any kind. It edits your documents directly through the Google Docs API. Check the result, and use Google Docs' version history (File → Version history) to undo changes if needed. Use is at your own discretion and risk. The developer accepts no responsibility for lost or changed content, or any other damage resulting from its use.</p>
-  <p class="muted" lang="nb">Docs Heading Numbering er eksperimentell programvare som leveres «som den er», uten noen form for garanti. Den endrer dokumentene dine direkte via Google Docs API. Kontroller resultatet, og bruk versjonsloggen i Google Dokumenter (Fil → Versjonslogg) for å angre endringer ved behov. Bruk skjer etter eget skjønn og på egen risiko. Utvikleren tar ikke ansvar for tapt eller endret innhold eller annen skade som følge av bruken.</p>
-
-  <p class="muted"><a href="options.html">Settings</a> ·
-    <a href="setup.html">Setup / test sign-in</a> ·
-    <a href="https://buymeacoffee.com/gautebiversen" target="_blank" rel="noopener">☕ Support this extension</a></p>
 </body>
 </html>
