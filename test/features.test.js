@@ -182,3 +182,74 @@ test('outline lists captions separately', () => {
   ]);
   assert.equal(out.headings.length, 3);
 });
+
+// ---- Per-document auto mode ----
+import { documentState, planDocumentAuto, ACTIVE_NAME, NOAUTO_NAME } from '../src/numbering.js';
+
+test('auto mode leaves a never-numbered document alone', () => {
+  const doc = paper();
+  const plan = planDocument(doc.toJSON(), settings(), { auto: true });
+  assert.equal(plan.requests.length, 0);
+  assert.equal(plan.skipped, 'not-used');
+  assert.deepEqual(documentState(doc.toJSON()), { active: false, autoPaused: false, off: false });
+});
+
+test('a manual run marks the document as used; auto mode then works there', () => {
+  const doc = paper();
+  run(doc, settings(), { force: true });
+  assert.ok(doc.ranges.some((r) => r.name === ACTIVE_NAME));
+  assert.equal(documentState(doc.toJSON()).active, true);
+
+  // New heading added later: auto mode numbers it.
+  const at = doc.paragraphStart(3);
+  doc.text = `${doc.text.slice(0, at - 1)}Extra\n${doc.text.slice(at - 1)}`;
+  doc.styles.splice(3, 0, { namedStyleType: 'HEADING_2', headingId: 'h.x' });
+  for (const r of doc.ranges) if (r.start >= at) { r.start += 6; r.end += 6; }
+  const plan = run(doc, settings(), { auto: true });
+  assert.equal(plan.skipped, null);
+  assert.equal(doc.lines()[3], 'Chapter 2 – Extra');
+  assertStable(doc);
+});
+
+test('documents numbered before this version (no active marker) still count as used', () => {
+  const doc = paper();
+  run(doc); // older versions did not add the active marker
+  doc.ranges = doc.ranges.filter((r) => r.name !== ACTIVE_NAME);
+  assert.equal(documentState(doc.toJSON()).active, true);
+});
+
+test('pausing auto mode for one document', () => {
+  const doc = paper();
+  run(doc, settings(), { force: true });
+  doc.apply(planDocumentAuto(doc.toJSON(), false));
+  assert.ok(doc.ranges.some((r) => r.name === NOAUTO_NAME));
+  assert.equal(documentState(doc.toJSON()).autoPaused, true);
+  assert.deepEqual(planDocumentAuto(doc.toJSON(), false), []); // already paused
+
+  // Change that would need renumbering: auto skips, manual run still works.
+  doc.styles[4] = { namedStyleType: 'HEADING_2', headingId: 'h.4' };
+  const auto = planDocument(doc.toJSON(), settings(), { auto: true });
+  assert.equal(auto.skipped, 'paused');
+  assert.equal(auto.requests.length, 0);
+  run(doc, settings(), { force: true });
+  assert.equal(doc.lines()[4], 'Chapter 3 – Data');
+
+  // Switching back on removes the pause marker.
+  doc.apply(planDocumentAuto(doc.toJSON(), true));
+  assert.equal(documentState(doc.toJSON()).autoPaused, false);
+});
+
+test('switching auto on in a new document marks it as used', () => {
+  const doc = paper();
+  doc.apply(planDocumentAuto(doc.toJSON(), true));
+  assert.deepEqual(documentState(doc.toJSON()), { active: true, autoPaused: false, off: false });
+});
+
+test('auto mode does nothing while numbering is off', () => {
+  const doc = paper();
+  run(doc, settings(), { force: true });
+  run(doc, settings(), { mode: 'remove' });
+  const auto = planDocument(doc.toJSON(), settings(), { auto: true });
+  assert.equal(auto.skipped, 'off');
+  assert.equal(auto.requests.length, 0);
+});

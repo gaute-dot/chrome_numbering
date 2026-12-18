@@ -197,6 +197,10 @@ export const SKIP_NAME = 'chrome_numbering_skip';
 export const MARK_NAMES = [START_NAME, END_NAME, SKIP_NAME];
 /** Numbering switched off for this document ("Remove all numbers"). */
 export const OFF_NAME = 'chrome_numbering_off';
+/** Numbering was used in this document ("Renumber now" at least once): auto mode may act. */
+export const ACTIVE_NAME = 'chrome_numbering_active';
+/** Auto mode paused for this document. */
+export const NOAUTO_NAME = 'chrome_numbering_noauto';
 /** A cross-reference; the rest of the name is the target key. */
 export const REF_PREFIX = 'chrome_numbering_ref|';
 /** Marks a caption (or heading without headingId) as a reference target. */
@@ -639,33 +643,71 @@ export function isNumberingOff(doc) {
 }
 
 /**
- * Plan requests for a whole document. Each tab is numbered independently.
- * @param {{mode?: 'apply'|'remove', force?: boolean}} opts
- *   mode 'remove' takes all numbers out and switches numbering off for the
- *   document; 'apply' with force switches it back on.
+ * Per-document state stored as hidden markers:
+ * - active: numbering has been used here (any marker of ours exists), so auto mode may act,
+ * - autoPaused: auto mode switched off for this document,
+ * - off: "Remove all numbers" was used; numbering is off until "Renumber now".
  */
-export function planDocument(doc, settings, { mode = 'apply', force = false } = {}) {
-  const result = { requests: [], numbered: 0, captions: 0, refs: 0, broken: [], unresolved: [], changed: 0, off: false };
-  const bodies = bodiesOf(doc);
-  const off = isNumberingOff(doc);
-
-  if (mode === 'apply' && off) {
-    if (!force) return { ...result, off: true };
-    for (const b of bodies) {
-      for (const nr of b.namedRanges?.[OFF_NAME]?.namedRanges || []) {
-        result.requests.push({ deleteNamedRange: { namedRangeId: nr.namedRangeId } });
-      }
+export function documentState(doc) {
+  let active = false;
+  let autoPaused = false;
+  for (const b of bodiesOf(doc)) {
+    for (const name of Object.keys(b.namedRanges || {})) {
+      if (name === NOAUTO_NAME) autoPaused = true;
+      else if (name.startsWith('chrome_numbering_')) active = true;
     }
+  }
+  return { active, autoPaused, off: isNumberingOff(doc) };
+}
+
+/** Requests creating a marker over the document's first paragraph (always survives our edits). */
+function firstParagraphMarker(bodies, name) {
+  const b = bodies[0];
+  const first = b && collectParagraphs(b.body?.content, [])[0];
+  if (!first) return [];
+  const range = { startIndex: first.start, endIndex: first.end };
+  return [{ createNamedRange: { name, range: b.tabId ? { ...range, tabId: b.tabId } : range } }];
+}
+
+function deleteMarkers(bodies, name) {
+  const ids = new Set();
+  for (const b of bodies) {
+    for (const nr of b.namedRanges?.[name]?.namedRanges || []) ids.add(nr.namedRangeId);
+  }
+  return [...ids].map((id) => ({ deleteNamedRange: { namedRangeId: id } }));
+}
+
+/**
+ * Plan requests for a whole document. Each tab is numbered independently.
+ * @param {{mode?: 'apply'|'remove', force?: boolean, auto?: boolean}} opts
+ *   mode 'remove' takes all numbers out and switches numbering off for the
+ *   document. 'apply' with force (a manual run) switches it back on and marks
+ *   the document as using numbering. auto (an automatic run) does nothing in
+ *   documents that never used numbering, where auto mode is paused, or where
+ *   numbering is off.
+ */
+export function planDocument(doc, settings, { mode = 'apply', force = false, auto = false } = {}) {
+  const result = {
+    requests: [], numbered: 0, captions: 0, refs: 0, broken: [], unresolved: [], changed: 0, off: false, skipped: null,
+  };
+  const bodies = bodiesOf(doc);
+  const state = documentState(doc);
+
+  if (mode === 'apply' && auto && !force) {
+    if (state.off) return { ...result, off: true, skipped: 'off' };
+    if (!state.active) return { ...result, skipped: 'not-used' };
+    if (state.autoPaused) return { ...result, skipped: 'paused' };
+  }
+  if (mode === 'apply' && state.off) {
+    if (!force) return { ...result, off: true };
+    result.requests.push(...deleteMarkers(bodies, OFF_NAME));
+  }
+  if (mode === 'apply' && force && !bodies.some((b) => b.namedRanges?.[ACTIVE_NAME])) {
+    result.requests.push(...firstParagraphMarker(bodies, ACTIVE_NAME));
   }
   if (mode === 'remove') {
     result.off = true;
-    const first = bodies[0] && collectParagraphs(bodies[0].body?.content, [])[0];
-    if (!off && first) {
-      const range = { startIndex: first.start, endIndex: first.end };
-      result.requests.push({
-        createNamedRange: { name: OFF_NAME, range: bodies[0].tabId ? { ...range, tabId: bodies[0].tabId } : range },
-      });
-    }
+    if (!state.off) result.requests.push(...firstParagraphMarker(bodies, OFF_NAME));
   }
 
   for (const b of bodies) {
@@ -676,6 +718,20 @@ export function planDocument(doc, settings, { mode = 'apply', force = false } = 
     result.unresolved.push(...r.unresolved);
   }
   return result;
+}
+
+/**
+ * Requests that switch auto mode on or off for this document. Switching it on
+ * also marks the document as using numbering, so auto mode starts here.
+ */
+export function planDocumentAuto(doc, enabled) {
+  const bodies = bodiesOf(doc);
+  if (!enabled) {
+    return bodies.some((b) => b.namedRanges?.[NOAUTO_NAME]) ? [] : firstParagraphMarker(bodies, NOAUTO_NAME);
+  }
+  const requests = deleteMarkers(bodies, NOAUTO_NAME);
+  if (!bodies.some((b) => b.namedRanges?.[ACTIVE_NAME])) requests.push(...firstParagraphMarker(bodies, ACTIVE_NAME));
+  return requests;
 }
 
 /** Key that identifies a paragraph between reading the outline and saving marks. */
@@ -709,7 +765,7 @@ export function outlineDocument(doc, settings) {
   }
   return {
     revisionId: doc.revisionId,
-    off: isNumberingOff(doc),
+    ...documentState(doc),
     headings: items.filter((i) => i.kind === 'heading'),
     captions: items.filter((i) => i.kind === 'caption'),
   };

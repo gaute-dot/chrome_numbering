@@ -34,7 +34,52 @@ function showWarnings(res) {
   }
 }
 
-const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+// Opened from the toolbar icon: the active tab. Opened as the panel inside
+// Google Docs: the tab is given in the URL (?tabId=…&embedded=1).
+const params = new URLSearchParams(location.search);
+const embedded = params.has('embedded');
+const tab = params.has('tabId')
+  ? await chrome.tabs.get(Number(params.get('tabId')))
+  : (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+
+if (embedded) {
+  document.body.classList.add('embedded');
+  // Tell the page how tall the panel content is, so the panel fits it.
+  const report = () => window.parent.postMessage({ dhn: 'height', h: document.documentElement.scrollHeight }, '*');
+  new ResizeObserver(report).observe(document.body);
+  report();
+}
+
+const docAutoBox = $('docAuto');
+let docState = null;
+
+function showDocAuto(state) {
+  docState = state;
+  const hint = $('docAutoHint');
+  docAutoBox.checked = Boolean(state && state.active && !state.autoPaused && !state.off);
+  docAutoBox.disabled = !state || state.off;
+  if (!state) hint.textContent = '';
+  else if (state.off) hint.textContent = 'Numbering is off for this document ("Remove all numbers"). "Renumber now" switches it on again.';
+  else if (!autoBox.checked) hint.textContent = 'Auto mode is off, so this switch has no effect until auto mode is turned on.';
+  else if (!state.active) hint.textContent = 'This document has not been numbered yet. Auto mode starts here after "Renumber now", or tick the box.';
+  else if (state.autoPaused) hint.textContent = 'Paused for this document: numbers only change with "Renumber now".';
+  else hint.textContent = 'Numbers update a few seconds after typing stops.';
+}
+
+docAutoBox.addEventListener('change', async () => {
+  const enabled = docAutoBox.checked;
+  docAutoBox.disabled = true;
+  const res = await chrome.runtime.sendMessage({ type: 'setDocAuto', tabId: tab.id, enabled });
+  if (!res?.ok) {
+    docAutoBox.checked = !enabled;
+    docAutoBox.disabled = false;
+    setStatus(res?.error || 'Could not change the setting.', 'error');
+    return;
+  }
+  showDocAuto({ active: res.active, autoPaused: res.autoPaused, off: res.off });
+  setStatus(enabled ? 'Auto-update is on for this document.' : 'Auto-update is paused for this document.', 'ok');
+  await loadOutline();
+});
 const settings = await loadSettings();
 autoBox.checked = settings.autoMode;
 $('hint').textContent = `Numbering Heading ${settings.topLevel}` +
@@ -55,6 +100,7 @@ if (!setupDone) {
   runBtn.disabled = true;
   $('removeAll').disabled = true;
   setStatus('Open a Google Docs document to use this.');
+  docAutoBox.disabled = true;
 } else {
   loadOutline();
 }
@@ -77,6 +123,7 @@ async function loadOutline(message) {
     return;
   }
   revisionId = res.revisionId;
+  showDocAuto({ active: res.active, autoPaused: res.autoPaused, off: res.off });
   const headings = res.headings;
   const showTabs = new Set(headings.map((h) => h.tabTitle)).size > 1;
 
@@ -189,7 +236,12 @@ $('removeAll').addEventListener('click', async () => {
 
 autoBox.addEventListener('change', async () => {
   await saveSettings({ autoMode: autoBox.checked });
-  setStatus(autoBox.checked ? 'Auto mode on. Reload open Docs tabs once if needed.' : 'Auto mode off.');
+  showDocAuto(docState);
+  setStatus(
+    autoBox.checked
+      ? 'Auto mode on for documents that use numbering. Reload open Docs tabs once if needed.'
+      : 'Auto mode off.',
+  );
 });
 
 $('options').addEventListener('click', (e) => {

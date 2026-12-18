@@ -156,8 +156,12 @@ account, choose the **work account**.
 1. Open (or reload) a Google Doc.
 2. Format headings with **Heading 2**, **Heading 3**, **Heading 4** and type
    only the title.
-3. Click the extension icon → **Renumber now**, or press **Alt+Shift+N**.
-4. Optional: tick **Auto-renumber while editing** in the same popup.
+3. Click **Numbering ▾** at the right end of the Docs menu bar (or the
+   extension icon) → **Renumber now**, or press **Alt+Shift+N**. If the
+   button is not at the menu bar, it sits in the bottom-right corner.
+4. Optional: tick **Auto mode** in the same panel. It only updates documents
+   that were numbered once with **Renumber now**. Untick **Auto-update this
+   document** to pause it for one document.
 5. Change the prefix text (e.g. `Chapter {n} – `) and levels under
    **Settings** in the popup.
 6. To leave out the title page, contents or references, use **Numbered part
@@ -209,5 +213,6 @@ account, choose the **work account**.
 | Test: **The Google account is blocked from this app** | Chrome is signed in with a different account than the one used in Google Cloud. Sign Chrome in with the work account. |
 | Popup: **Setup not finished** | Part C isn't done yet, or the extension wasn't reloaded (C3). |
 | Popup: **The active tab is not a Google Docs document** | Click the icon while a Google Doc (docs.google.com/document/…) is the open tab. |
-| Auto mode does nothing | Reload the Google Docs tab once after turning auto mode on. |
+| Auto mode does nothing | Click **Renumber now** once in that document, check that **Auto-update this document** is ticked, and reload the Docs tab once after turning auto mode on. |
+| No **Numbering ▾** button in Docs | Reload the Docs tab after installing or updating the extension. Use the toolbar icon meanwhile. |
 | The Windows "Extract All" result has two folders inside each other | In A3, select the inner folder, the one that contains `manifest.json`. |

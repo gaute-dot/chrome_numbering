@@ -2,15 +2,15 @@
 // automatically after typing pauses in a Google Doc (auto mode).
 
 import { loadSettings } from './settings.js';
-import { outlineDocument, planDocument, planMarks } from './numbering.js';
+import { documentState, outlineDocument, planDocument, planDocumentAuto, planMarks } from './numbering.js';
 import { ApiError, batchUpdate, docIdFromUrl, getDocument } from './docsApi.js';
 
 const running = new Map(); // docId -> Promise of the run in progress
 const autoTimers = new Map(); // tabId -> timeout id
 
 function summary(plan, changed) {
-  const { numbered, captions, refs, broken, unresolved, off } = plan;
-  return { numbered, captions, refs, broken, unresolved, off, changed };
+  const { numbered, captions, refs, broken, unresolved, off, skipped } = plan;
+  return { numbered, captions, refs, broken, unresolved, off, skipped, changed };
 }
 
 /**
@@ -61,12 +61,25 @@ async function setBadge(tabId, text, title) {
   }
 }
 
+// Documents where auto mode currently does nothing (never numbered, paused or
+// off), so typing there doesn't call the API every few seconds. Short-lived:
+// a colleague may switch numbering on, and manual actions clear the entry.
+const autoSkip = new Map(); // docId -> expiry timestamp
+const AUTO_SKIP_MS = 60_000;
+
 async function renumberTab(tab, interactive, opts = {}) {
   const docId = docIdFromUrl(tab?.url);
-  if (!docId) throw new Error('The active tab is not a Google Docs document.');
-  await setBadge(tab.id, '…');
+  if (!docId) throw new Error('This tab is not a Google Docs document.');
+  if (!opts.auto) {
+    autoSkip.delete(docId);
+    await setBadge(tab.id, '…');
+  }
   try {
     const result = await renumber(docId, interactive, opts);
+    if (result.skipped) {
+      autoSkip.set(docId, Date.now() + AUTO_SKIP_MS);
+      return result;
+    }
     const problems = result.broken.length + result.unresolved.length;
     await setBadge(tab.id, problems ? '?' : '', problems ? `${problems} reference problem(s): open the popup` : '');
     return result;
@@ -76,73 +89,92 @@ async function renumberTab(tab, interactive, opts = {}) {
   }
 }
 
+/** The tab a message is about: given by the popup, or the tab the message came from (in-page panel). */
+async function targetTab(msg, sender) {
+  if (msg.tabId !== undefined) return chrome.tabs.get(msg.tabId);
+  if (sender.tab) return sender.tab;
+  throw new Error('No Google Docs tab found.');
+}
+
+/** Run an async handler and answer the message with its result. */
+function respond(sendResponse, job) {
+  job()
+    .then((result) => sendResponse({ ok: true, ...result }))
+    .catch((e) => sendResponse({ ok: false, error: e.message }));
+  return true; // async response
+}
+
+function docOf(tab) {
+  const docId = docIdFromUrl(tab?.url);
+  if (!docId) throw new Error('This tab is not a Google Docs document.');
+  return docId;
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg?.type === 'renumber') {
-    chrome.tabs
-      .get(msg.tabId)
-      .then((tab) => renumberTab(tab, true, { force: true }))
-      .then((result) => sendResponse({ ok: true, ...result }))
-      .catch((e) => sendResponse({ ok: false, error: e.message }));
-    return true; // async response
-  }
+  switch (msg?.type) {
+    case 'whoami':
+      sendResponse({ tabId: sender.tab?.id });
+      return false;
 
-  if (msg?.type === 'removeAll') {
-    chrome.tabs
-      .get(msg.tabId)
-      .then((tab) => renumberTab(tab, true, { mode: 'remove' }))
-      .then((result) => sendResponse({ ok: true, ...result }))
-      .catch((e) => sendResponse({ ok: false, error: e.message }));
-    return true;
-  }
+    case 'renumber':
+      return respond(sendResponse, async () => renumberTab(await targetTab(msg, sender), true, { force: true }));
 
-  if (msg?.type === 'outline') {
-    (async () => {
-      const tab = await chrome.tabs.get(msg.tabId);
-      const docId = docIdFromUrl(tab.url);
-      if (!docId) throw new Error('The active tab is not a Google Docs document.');
-      const [doc, settings] = await Promise.all([getDocument(docId, true), loadSettings()]);
-      return outlineDocument(doc, settings);
-    })()
-      .then((outline) => sendResponse({ ok: true, ...outline }))
-      .catch((e) => sendResponse({ ok: false, error: e.message }));
-    return true;
-  }
+    case 'removeAll':
+      return respond(sendResponse, async () => renumberTab(await targetTab(msg, sender), true, { mode: 'remove' }));
 
-  if (msg?.type === 'setMarks') {
-    (async () => {
-      const tab = await chrome.tabs.get(msg.tabId);
-      const docId = docIdFromUrl(tab.url);
-      if (!docId) throw new Error('The active tab is not a Google Docs document.');
-      const doc = await getDocument(docId, true);
-      if (doc.revisionId !== msg.revisionId) {
-        throw new Error('The document changed. Close and reopen the popup, then try again.');
-      }
-      const requests = planMarks(doc, msg.marks);
-      if (requests.length) {
-        await exclusive(docId, () => batchUpdate(docId, requests, doc.revisionId, true));
-      }
-      return renumberTab(tab, true, { force: true });
-    })()
-      .then((result) => sendResponse({ ok: true, ...result }))
-      .catch((e) => sendResponse({ ok: false, error: e.message }));
-    return true;
-  }
+    case 'outline':
+      return respond(sendResponse, async () => {
+        const docId = docOf(await targetTab(msg, sender));
+        const [doc, settings] = await Promise.all([getDocument(docId, true), loadSettings()]);
+        return outlineDocument(doc, settings);
+      });
 
-  if (msg?.type === 'activity' && sender.tab?.id !== undefined) {
-    scheduleAuto(sender.tab);
+    case 'setMarks':
+      return respond(sendResponse, async () => {
+        const tab = await targetTab(msg, sender);
+        const docId = docOf(tab);
+        const doc = await getDocument(docId, true);
+        if (doc.revisionId !== msg.revisionId) {
+          throw new Error('The document changed. Close and reopen the panel, then try again.');
+        }
+        const requests = planMarks(doc, msg.marks);
+        if (requests.length) await exclusive(docId, () => batchUpdate(docId, requests, doc.revisionId, true));
+        return renumberTab(tab, true, { force: true });
+      });
+
+    case 'setDocAuto':
+      return respond(sendResponse, async () => {
+        const docId = docOf(await targetTab(msg, sender));
+        autoSkip.delete(docId);
+        return exclusive(docId, async () => {
+          const doc = await getDocument(docId, true);
+          const requests = planDocumentAuto(doc, Boolean(msg.enabled));
+          if (requests.length) await batchUpdate(docId, requests, doc.revisionId, true);
+          const state = documentState(doc);
+          return msg.enabled ? { ...state, active: true, autoPaused: false } : { ...state, autoPaused: true };
+        });
+      });
+
+    case 'activity':
+      if (sender.tab?.id !== undefined) scheduleAuto(sender.tab);
+      return false;
+
+    default:
+      return false;
   }
-  return false;
 });
 
 async function scheduleAuto(tab) {
   const settings = await loadSettings();
-  if (!settings.autoMode || !docIdFromUrl(tab.url)) return;
+  const docId = docIdFromUrl(tab.url);
+  if (!settings.autoMode || !docId) return;
+  if ((autoSkip.get(docId) || 0) > Date.now()) return;
   clearTimeout(autoTimers.get(tab.id));
   autoTimers.set(
     tab.id,
     setTimeout(() => {
       autoTimers.delete(tab.id);
-      renumberTab(tab, false).catch(() => {
+      renumberTab(tab, false, { auto: true }).catch(() => {
         /* badge already shows the error */
       });
     }, settings.autoDelaySec * 1000),

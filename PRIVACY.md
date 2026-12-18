@@ -24,6 +24,9 @@ Moderskipet AS.
   or clicked. It is used only as a signal to renumber after a short pause.
   Which keys are pressed and any page content are **not** read, stored or
   sent anywhere.
+- **The Numbering button in Google Docs.** The same script adds a
+  "Numbering" button next to the Docs menu bar. It opens the extension's own
+  panel and does not read the page or the document.
 - **Your settings** (levels, prefixes, caption options, auto mode) are stored
   with Chrome's storage (`chrome.storage.sync`), which Chrome may sync
   between your own signed-in browsers.

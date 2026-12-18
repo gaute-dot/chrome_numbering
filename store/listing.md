@@ -39,7 +39,8 @@ ONLY THE PART THAT BELONGS TO THE PAPER
 • Choices are stored invisibly in the document
 
 UPDATING
-• One click, a keyboard shortcut (Alt+Shift+N), or automatically while you type
+• A "Numbering" button next to the Docs menus, the toolbar icon, or Alt+Shift+N
+• Optional auto mode while you type, only in documents you have numbered, and can be paused per document
 • "Remove all numbers" takes everything out again
 
 Works through Google's official Google Docs API. No data is sent anywhere else.
@@ -91,7 +92,7 @@ Calls the official Google Docs API to read the current document's structure and 
 
 Content script on `https://docs.google.com/document/*` (may be listed under host permissions):
 ```
-Optional auto mode: notices that the user typed, pasted or clicked in a Google Docs document, so numbering can be updated after a short pause. It does not read keys, text or page content.
+Adds a "Numbering" button next to the Google Docs menu bar that opens the extension's panel (Renumber now, numbered part, auto settings). For the optional auto mode it notices that the user typed, pasted or clicked, so numbering can be updated after a short pause. It does not read keys, text or page content.
 ```
 
 **Remote code:** `No, I am not using remote code.`
@@ -131,7 +132,7 @@ This extension is published privately for our Google Workspace domain. Sign-in u
 
 How it works:
 1. Open a Google Docs document and format some paragraphs as Heading 2 and Heading 3. Add a paragraph "Figure: Example" and a sentence containing [[Example]].
-2. Click the extension icon, then "Renumber now". Headings become "Chapter 1 – …", "1.1 …", the caption becomes "Figure 1: Example" and [[Example]] becomes "1".
+2. Click "Numbering" next to the Docs menu bar (or the extension icon), then "Renumber now". Headings become "Chapter 1 – …", "1.1 …", the caption becomes "Figure 1: Example" and [[Example]] becomes "1".
 3. "Settings" (in the popup) shows the configuration page. "Remove all numbers" removes the numbering again.
 
 Without a domain account, the popup, settings page and setup page can still be opened and inspected. The extension only communicates with docs.googleapis.com.

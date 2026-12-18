@@ -31,11 +31,14 @@ Chapter 2 – Method              ← Heading 2 (new main number)
   Docs *named range*, so it updates only its own numbers and never the title
   text. Running it again on an up-to-date document changes nothing.
 - **Updates three ways:**
-  1. the **Renumber now** button in the toolbar popup,
+  1. the **Renumber now** button, in the **Numbering ▾** button next to the
+     Docs menu bar or in the toolbar popup,
   2. the keyboard shortcut **Alt+Shift+N** (change it at
      `chrome://extensions/shortcuts`),
   3. the optional **auto mode**, which renumbers a few seconds after typing
-     stops.
+     stops. It only acts in documents that were numbered once with
+     **Renumber now**, and can be paused per document with
+     **Auto-update this document**.
 - **Choose the numbered part of a document.** In the popup, pick a
   **Start numbering at** heading (default: beginning of the document) and a
   **Stop numbering at** heading (default: end of the document, no limit). The
@@ -106,8 +109,9 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 1. Format headings with the normal Docs styles (Heading 2, Heading 3, …).
    Type only the title. The extension adds the numbers.
-2. Click **Renumber now**, press **Alt+Shift+N**, or turn on
-   **Auto-renumber while editing** in the popup.
+2. Click **Numbering ▾** (next to the Docs menus, or the toolbar icon) →
+   **Renumber now**, or press **Alt+Shift+N**. Optionally turn on
+   **Auto mode** in the same panel.
 3. Change levels, prefixes and formatting under **Settings** (link in the
    popup, or right-click the icon → *Options*).
 4. To number only part of the document, use **Numbered part of this
@@ -134,6 +138,13 @@ Notes:
   "2024 Results" stays intact.
 
 ## Auto mode: how it works and its limits
+
+Auto mode leaves new and untouched documents alone. It starts in a document
+only after that document has been numbered once with **Renumber now** (or the
+shortcut). To stop it in one document, untick **Auto-update this document** in
+the Numbering panel; the choice is saved in the document itself, so it applies
+for everyone who uses the extension on that document. **Remove all numbers**
+also stops it there until **Renumber now** is used again.
 
 Google Docs gives extensions no "document changed" event. When auto mode is
 on, a small content script on Docs pages notices typing, pasting and clicking,
@@ -166,7 +177,7 @@ if a number or alignment is actually wrong.
 | `src/background.js` | Service worker: auth, API calls, auto-mode debounce, shortcut |
 | `src/docsApi.js` | Google Docs API client (`chrome.identity` OAuth) |
 | `src/settings.js` | Settings defaults and storage (`chrome.storage.sync`) |
-| `src/content.js` | Activity detector on Docs pages (auto mode only) |
+| `src/content.js` | **Numbering ▾** button and panel on Docs pages; activity detector for auto mode |
 | `src/popup.*`, `src/options.*`, `src/ui.css` | Toolbar popup and settings page |
 | `src/setup.*` | Setup page: extension ID, sign-in and API test |
 | `SETUP.md` | Click-by-click setup guide |

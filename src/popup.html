@@ -22,6 +22,10 @@
     .warnings p { margin: 4px 0; }
     .group { font-size: 11px; font-weight: 600; color: #5f6368; text-transform: uppercase; margin: 8px 0 2px; }
     .actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    fieldset label.plain { display: flex; font-size: 13px; color: #202124; margin: 4px 0; }
+    #docAutoHint { margin: 2px 0 0; }
+    body.embedded { width: auto; padding: 12px 14px; }
+    body.embedded h1 { display: none; }
   </style>
 </head>
 <body>
@@ -29,7 +33,12 @@
   <button id="run" class="primary">Renumber now</button>
   <div id="status" class="status" role="status"></div>
   <div id="warnings" class="warnings"></div>
-  <label class="row"><input type="checkbox" id="auto"> Auto-renumber while editing</label>
+  <fieldset id="autoBox">
+    <legend>Automatic updates</legend>
+    <label class="row plain"><input type="checkbox" id="auto"> Auto mode (all documents that use numbering)</label>
+    <label class="row plain"><input type="checkbox" id="docAuto" disabled> Auto-update this document</label>
+    <p class="muted" id="docAutoHint"></p>
+  </fieldset>
   <p class="muted" id="hint"></p>
 
   <fieldset id="partBox" hidden>
