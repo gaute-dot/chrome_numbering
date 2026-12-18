@@ -88,9 +88,14 @@ Signs the user in with Chrome's built-in Google sign-in to get permission to rea
 Stores the user's numbering settings (heading levels, prefix texts, caption options, auto mode) with chrome.storage.
 ```
 
-`tabs`
+`activeTab`
 ```
-Reads the URL of the active tab to find the ID of the Google Docs document to number, and opens the extension's setup page after installation.
+When the user clicks the toolbar icon or presses the keyboard shortcut, reads the URL of the current tab to find the ID of the Google Docs document to number. No other tabs are accessed.
+```
+
+Host permission `https://docs.google.com/document/*`
+```
+Reads the address of open Google Docs document tabs to find the document ID (for the Numbering button, the keyboard shortcut and auto mode), and runs the content script that adds the Numbering button. No other sites are accessed.
 ```
 
 Host permission `https://docs.googleapis.com/*`
