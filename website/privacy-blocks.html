@@ -1,0 +1,83 @@
+<!-- wp:paragraph -->
+<p><em>Last updated: 18 December 2026</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Docs Heading Numbering ("the extension") is a Chrome extension that numbers headings, figure and table captions and cross-references in Google Docs documents. It is published by Moderskipet AS, Trudvangveien 6b, 0364 Oslo, Norway.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What the extension accesses</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Content of the Google Docs document you are working in.</strong> When you click <strong>Renumber now</strong>, press the keyboard shortcut, save the numbered part in the panel, or use auto mode, the extension reads that document through Google's official Google Docs API. It then writes the changes back through the same API: heading and caption numbers, cross-reference numbers, heading alignment, and hidden markers (named ranges) that record its numbers and your start, stop, skip and auto-update choices.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Your Google sign-in</strong>, only to get permission to use the Google Docs API (permission scope <code>https://www.googleapis.com/auth/documents</code>). Chrome's built-in sign-in (<code>chrome.identity</code>) handles this. The extension never sees your password.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The address of Google Docs tabs</strong>, only to find the ID of the document to number. The extension cannot see the addresses of other websites.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Typing activity in Google Docs tabs (auto mode only).</strong> A small script on Google Docs pages notices that a key was pressed, or that text was pasted or clicked. It is used only as a signal to renumber after a short pause. Which keys are pressed and any page content are <strong>not</strong> read, stored or sent anywhere.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The Numbering button in Google Docs.</strong> The same script adds a "Numbering" button next to the Docs menu bar. It opens the extension's own panel and does not read the page or the document.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Your settings</strong> (levels, prefixes, caption options, auto mode) are stored with Chrome's storage (<code>chrome.storage.sync</code>), which Chrome may sync between your own signed-in browsers.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What the extension does not do</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>It does not send any data to the publisher or to any third party. The only network connections are to Google's APIs (<code>docs.googleapis.com</code>, and Google's sign-in service through Chrome).</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>It does not collect analytics, usage statistics or crash reports.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>It does not sell, share or transfer user data, and does not use it for advertising, credit-worthiness or any purpose other than numbering.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>It does not read documents you have not asked it to number.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Google API Services User Data Policy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Docs Heading Numbering's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy (<a href="https://developers.google.com/terms/api-services-user-data-policy">https://developers.google.com/terms/api-services-user-data-policy</a>), including the Limited Use requirements. Data from Google Docs is used only to provide the numbering feature you ask for, is not transferred to anyone, is not used for advertising, and is not read by humans.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Data retention</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The extension keeps no copies of document content. Changes it makes are part of your Google Docs document and its version history, under Google's terms and, for work accounts, your organization's Google Workspace settings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Removing access</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Remove the extension at <code>chrome://extensions</code>. To withdraw its access to your Google account, open <a href="https://myaccount.google.com/connections">https://myaccount.google.com/connections</a> and remove <strong>Docs Heading Numbering</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Changes to this policy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If this policy changes, the new version is published on this page with a new date.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Contact</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Questions about this policy: <a href="mailto:gaute@moderskipet.no">gaute@moderskipet.no</a>, Moderskipet AS, Trudvangveien 6b, 0364 Oslo, Norway.</p>
+<!-- /wp:paragraph -->

@@ -32,9 +32,9 @@ Open <https://console.cloud.google.com/auth/branding>:
 - **User support email:** your address.
 - **App logo:** `icons/icon128.png`. A logo also needs Google's review,
   so it can be left out.
-- **Application home page:** a page on a domain you own (see Part D).
+- **Application home page:** `https://moderskipet.no/docs-heading-numbering/` (see `website/README.md`).
 - **Privacy policy:** the same domain, for example
-  `https://moderskipet.no/docs-heading-numbering/privacy`.
+  `https://moderskipet.no/docs-heading-numbering/privacy/`.
 - **Authorized domains:** that domain, for example `moderskipet.no`.
 - **Developer contact:** your address.
 
@@ -143,13 +143,10 @@ Captions to use (in YouTube or spoken), one per step:
 
 ## Part D: submit for verification
 
-1. A home page and privacy policy on your own domain are required. The
-   text of `PRIVACY.md` can be used as the privacy page. The home page can
-   be short: name, one paragraph, link to the store, link to the privacy
-   policy, contact e-mail.
-2. Verify the domain in Google Search Console
-   (<https://search.google.com/search-console>) with the **same Google
-   account** that owns the Cloud project.
+1. Publish the home page and privacy policy on moderskipet.no, following
+   `website/README.md` (steps 1–5).
+2. Verify the domain in Google Search Console (`website/README.md`, step 6)
+   with the **same Google account** that owns the Cloud project.
 3. Open <https://console.cloud.google.com/auth/verification> →
    **Prepare for verification**. Fill in:
    - **Scopes justification:**
