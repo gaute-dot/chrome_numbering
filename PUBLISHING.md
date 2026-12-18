@@ -108,8 +108,8 @@ In the Developer Dashboard, on the draft item:
 1. **Store listing** (left menu):
    - **Description**, **Category** and **Language:** copy from `listing.md`.
    - **Store icon:** upload `icons/icon128.png`.
-   - **Screenshots:** upload `store/screenshot-1.png` and
-     `store/screenshot-2.png`.
+   - **Screenshots:** upload `store/screenshot-1.png`,
+     `store/screenshot-2.png` and `store/screenshot-3.png`, in that order.
    - **Small promo tile:** upload `store/promo-small.png`.
    - To download these images from GitHub: click the file, then the
      download icon ⬇ (**Download raw file**) at the top right.

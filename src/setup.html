@@ -17,25 +17,27 @@
   </style>
 </head>
 <body>
-  <h1>Heading Numbering – Setup</h1>
-  <p>The extension needs a one-time Google Cloud setup so it is allowed to edit
+  <h1 id="title">Heading Numbering – Setup</h1>
+  <p id="storeIntro" hidden>This page checks that the extension can sign in with your Google
+    account and reach Google Docs. Click <strong>Test sign-in</strong>.</p>
+  <p id="devIntro">The extension needs a one-time Google Cloud setup so it is allowed to edit
     Google Docs. Follow <strong>SETUP.md</strong> in the extension folder (also shown on
     GitHub). This page gives the values needed and tests the result.</p>
 
-  <div class="box">
+  <div class="box dev">
     <h2>1. Extension ID</h2>
     <p>Paste this as <strong>Item ID</strong> when creating the OAuth client (guide step B5).</p>
     <p><span id="extId" class="id"></span>
       <button id="copyId" class="secondary">Copy</button> <span id="copied" class="muted"></span></p>
   </div>
 
-  <div class="box">
+  <div class="box dev">
     <h2>2. Client ID in manifest.json</h2>
     <p id="clientState"></p>
   </div>
 
   <div class="box">
-    <h2>3. Test</h2>
+    <h2 id="testTitle">3. Test</h2>
     <p><button id="test" class="primary">Test sign-in</button></p>
     <div id="results"></div>
   </div>

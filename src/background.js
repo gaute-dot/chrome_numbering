@@ -1,9 +1,10 @@
 // Service worker: runs renumbering on request (popup, shortcut) or
 // automatically after typing pauses in a Google Doc (auto mode).
 
-import { loadSettings } from './settings.js';
+import { NEWS, compareVersions, loadSettings } from './settings.js';
 import { documentState, outlineDocument, planDocument, planDocumentAuto, planMarks } from './numbering.js';
 import { ApiError, batchUpdate, docIdFromUrl, getDocument } from './docsApi.js';
+import { friendlyError } from './errors.js';
 
 const running = new Map(); // docId -> Promise of the run in progress
 const autoTimers = new Map(); // tabId -> timeout id
@@ -84,7 +85,7 @@ async function renumberTab(tab, interactive, opts = {}) {
     await setBadge(tab.id, problems ? '?' : '', problems ? `${problems} reference problem(s): open the popup` : '');
     return result;
   } catch (e) {
-    await setBadge(tab.id, '!', `Numbering failed: ${e.message}`);
+    await setBadge(tab.id, '!', `Numbering failed: ${friendlyError(e)}`);
     throw e;
   }
 }
@@ -100,7 +101,7 @@ async function targetTab(msg, sender) {
 function respond(sendResponse, job) {
   job()
     .then((result) => sendResponse({ ok: true, ...result }))
-    .catch((e) => sendResponse({ ok: false, error: e.message }));
+    .catch((e) => sendResponse({ ok: false, error: friendlyError(e) }));
   return true; // async response
 }
 
@@ -187,7 +188,10 @@ chrome.commands.onCommand.addListener(async (command) => {
   renumberTab(tab, true, { force: true }).catch(() => {});
 });
 
-chrome.runtime.onInstalled.addListener(({ reason }) => {
+chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
+  if (reason === 'update' && previousVersion && compareVersions(previousVersion, NEWS.version) < 0) {
+    chrome.storage.local.set({ news: NEWS.version });
+  }
   if (reason !== 'install') return;
   // Store version (sign-in built in): a short welcome page. Developer copy
   // without a client ID: the setup page that walks through Google Cloud.

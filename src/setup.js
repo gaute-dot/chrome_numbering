@@ -1,8 +1,20 @@
 import { getToken } from './docsApi.js';
+import { friendlyError } from './errors.js';
 
 const $ = (id) => document.getElementById(id);
 const clientId = chrome.runtime.getManifest().oauth2?.client_id || '';
 const clientSet = clientId && !clientId.startsWith('YOUR_CLIENT_ID');
+
+// Store version: the sign-in is built in, so only the test is shown.
+// Developer copy (no client ID yet): the full Google Cloud setup helper.
+if (clientSet) {
+  document.title = 'Heading Numbering – Sign-in test';
+  $('title').textContent = 'Heading Numbering – Sign-in test';
+  $('storeIntro').hidden = false;
+  $('devIntro').hidden = true;
+  for (const el of document.querySelectorAll('.dev')) el.hidden = true;
+  $('testTitle').textContent = 'Test';
+}
 
 $('extId').textContent = chrome.runtime.id;
 $('copyId').addEventListener('click', async () => {
@@ -55,8 +67,8 @@ $('test').addEventListener('click', async () => {
     signIn.textContent = 'Sign-in works.';
   } catch (e) {
     signIn.className = 'check bad';
-    signIn.textContent = `Sign-in failed: ${e.message}`;
-    addCheck(explainAuthError(e.message), 'bad');
+    signIn.textContent = `Sign-in failed: ${friendlyError(e)}`;
+    if (!clientSet || /report this problem/.test(friendlyError(e))) addCheck(explainAuthError(e.message), 'bad');
     return;
   }
 
@@ -71,7 +83,7 @@ $('test').addEventListener('click', async () => {
   if (resp.status === 404 || resp.status === 400 || resp.ok) {
     api.className = 'check ok';
     api.textContent = 'Google Docs API is enabled.';
-    addCheck('All set. Open a Google Doc, click the extension icon and choose "Renumber now".', 'ok');
+    addCheck('All set. Open a Google Doc, click "Numbering ▾" by the Docs menus and choose "Renumber now".', 'ok');
   } else if (resp.status === 403 && /disabled|has not been used|not enabled/i.test(msg)) {
     api.className = 'check bad';
     api.textContent = 'Google Docs API is not enabled for the Cloud project. Do guide step B2, wait one minute, then test again.';

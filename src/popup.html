@@ -25,11 +25,20 @@
     fieldset label.plain { display: flex; font-size: 13px; color: #202124; margin: 4px 0; }
     #docAutoHint { margin: 2px 0 0; }
     body.embedded { width: auto; padding: 12px 14px; }
+    .news { background: #e8f0fe; border: 1px solid #c6dafc; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; font-size: 13px; }
+    .news ul { margin: 4px 0 4px; padding-left: 18px; }
+    .news li { margin: 2px 0; }
+    button.link { background: none; border: 0; padding: 0; color: #1a73e8; font: inherit; cursor: pointer; }
     body.embedded h1 { display: none; }
   </style>
 </head>
 <body>
   <h1>Heading Numbering</h1>
+  <div id="news" class="news" hidden>
+    <strong id="newsTitle">New in this version</strong>
+    <ul id="newsItems"></ul>
+    <button id="newsOk" class="link">Got it</button>
+  </div>
   <button id="run" class="primary">Renumber now</button>
   <div id="status" class="status" role="status"></div>
   <div id="warnings" class="warnings"></div>
@@ -58,7 +67,7 @@
     <button id="removeAll" class="danger">Remove all numbers</button>
   </div>
   <p class="muted"><a href="#" id="options">Settings</a> · <a href="#" id="setup">Setup / test</a> · Shortcut: <span id="shortcut">Alt+Shift+N</span></p>
-  <p class="muted"><a href="#" id="donate">☕ Support this extension</a></p>
+  <p class="muted"><a href="#" id="donate">☕ Support this extension</a> · <a href="#" id="feedback">Report a problem</a> · <span id="version"></span></p>
   <p class="muted disclaimer">Experimental tool, provided as is. Use at your own discretion, and keep a backup or use version history.<br><span lang="nb">Eksperimentelt verktøy, levert som det er. Bruk skjer på eget ansvar – ta sikkerhetskopi eller bruk versjonsloggen.</span></p>
   <script type="module" src="popup.js"></script>
 </body>

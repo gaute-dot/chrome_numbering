@@ -1,5 +1,30 @@
 // Settings shared by the background worker, popup and options page.
 
+// Where users report problems (panel footer).
+export const FEEDBACK_URL = 'https://github.com/gaute-dot/chrome_numbering/issues/new';
+
+// "What's new" notice, shown once in the panel after an update from an older
+// version. Bump version and items when a release has news for existing users.
+export const NEWS = {
+  version: '1.4.1',
+  items: [
+    '<b>Numbering ▾</b> button right by the Docs menus.',
+    'Auto mode only runs in documents you have numbered, and can be paused per document.',
+    'Clearer messages when sign-in or access fails.',
+  ],
+};
+
+/** Compare dotted versions: negative if a < b. */
+export function compareVersions(a, b) {
+  const pa = String(a).split('.').map(Number);
+  const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
 // Donation page, linked from the panel and the settings page.
 export const DONATE_URL = 'https://buymeacoffee.com/gautebiversen';
 

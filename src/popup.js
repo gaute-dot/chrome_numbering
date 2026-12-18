@@ -1,4 +1,4 @@
-import { DONATE_URL, loadSettings, saveSettings } from './settings.js';
+import { DONATE_URL, FEEDBACK_URL, NEWS, loadSettings, saveSettings } from './settings.js';
 import { docIdFromUrl } from './docsApi.js';
 
 const $ = (id) => document.getElementById(id);
@@ -253,6 +253,25 @@ $('setup').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.tabs.create({ url: chrome.runtime.getURL('src/setup.html') });
 });
+
+$('feedback').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: FEEDBACK_URL });
+});
+
+$('version').textContent = `v${chrome.runtime.getManifest().version}`;
+
+// One-time "What's new" box after an update (flag set by the background worker).
+const { news } = await chrome.storage.local.get('news');
+if (news === NEWS.version) {
+  $('newsTitle').textContent = `New in ${NEWS.version}`;
+  $('newsItems').innerHTML = NEWS.items.map((t) => `<li>${t}</li>`).join('');
+  $('news').hidden = false;
+  $('newsOk').addEventListener('click', async () => {
+    await chrome.storage.local.remove('news');
+    $('news').hidden = true;
+  });
+}
 
 $('donate').addEventListener('click', (e) => {
   e.preventDefault();

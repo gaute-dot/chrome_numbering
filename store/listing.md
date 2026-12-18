@@ -61,7 +61,7 @@ productivity category offered).
 
 **Graphic assets** (files in the `store` folder of this repository):
 - Store icon: `icons/icon128.png`
-- Screenshots: `store/screenshot-1.png`, `store/screenshot-2.png`
+- Screenshots (in this order): `store/screenshot-1.png` (Numbering button and panel in Docs), `store/screenshot-2.png` (settings), `store/screenshot-3.png` (welcome page)
 - Small promo tile: `store/promo-small.png`
 
 **Official URL:** leave empty. **Homepage URL / Support URL:** optional, e.g.
