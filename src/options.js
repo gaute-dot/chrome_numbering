@@ -18,6 +18,11 @@ function updateCaptionExamples() {
 }
 
 let templates = [...DEFAULTS.templates];
+let formats = [...DEFAULTS.formats];
+const FORMAT_OPTIONS = [
+  ['decimal', '1, 2, 3'], ['decimal-zero', '01, 02, 03'], ['upper-alpha', 'A, B, C'],
+  ['lower-alpha', 'a, b, c'], ['upper-roman', 'I, II, III'], ['lower-roman', 'i, ii, iii'],
+];
 
 for (let h = 1; h <= 6; h++) topSel.add(new Option(`Heading ${h}`, h));
 
@@ -29,8 +34,8 @@ function fillDepth(selected) {
 }
 
 function examplePrefix(level, template) {
-  // Example: second item at each level, e.g. level 3 -> 2.2.2
-  return formatPrefix(template, Array(level + 1).fill(2));
+  // Example: second item at each level, e.g. level 3 -> 2.2.2 (or B.2.ii)
+  return formatPrefix(template, Array(level + 1).fill(2), formats);
 }
 
 function renderLevels() {
@@ -42,23 +47,41 @@ function renderLevels() {
     const input = Object.assign(document.createElement('input'), { type: 'text', value: templates[k] });
     const preview = document.createElement('td');
     preview.className = 'preview';
+    const fmt = document.createElement('select');
+    for (const [v, label] of FORMAT_OPTIONS) fmt.add(new Option(label, v));
+    fmt.value = formats[k];
     const update = () => {
       templates[k] = input.value;
+      formats[k] = fmt.value;
       preview.textContent = `${examplePrefix(k, input.value)}Title`;
     };
     input.addEventListener('input', update);
+    // A style change alters the previews of the levels below too.
+    fmt.addEventListener('change', () => { formats[k] = fmt.value; renderLevels(); updateAppendixExample(); });
     const styleCell = document.createElement('td');
     styleCell.textContent = `Heading ${top + k}`;
     const inputCell = document.createElement('td');
     inputCell.append(input);
-    tr.append(styleCell, inputCell, preview);
+    const fmtCell = document.createElement('td');
+    fmtCell.append(fmt);
+    tr.append(styleCell, fmtCell, inputCell, preview);
     levelsBody.append(tr);
     update();
   }
 }
 
+function updateAppendixExample() {
+  const t = $('appendixTemplate').value || 'Appendix {n} – ';
+  const a = formatPrefix(t, [1], ['upper-alpha']);
+  const b = formatPrefix(templates[1] ?? '{n} ', [1, 1], ['upper-alpha', formats[1]]);
+  $('appendixExample').textContent = `${a}Interview guide · ${b}Questions · Figure A.1`;
+}
+
 const s = await loadSettings();
 templates = [...s.templates];
+formats = [...s.formats];
+$('appendixTemplate').value = s.appendixTemplate;
+$('appendixTemplate').addEventListener('input', updateAppendixExample);
 topSel.value = String(s.topLevel);
 fillDepth(s.depth);
 for (const id of checkboxes) $(id).checked = s[id];
@@ -69,6 +92,7 @@ document.querySelector(`input[name=captionMode][value=${s.captionMode}]`).checke
 for (const id of ['captionLabels', 'captionSeparator']) $(id).addEventListener('input', updateCaptionExamples);
 updateCaptionExamples();
 renderLevels();
+updateAppendixExample();
 
 topSel.addEventListener('change', () => {
   fillDepth(Number(depthSel.value));
@@ -81,6 +105,8 @@ $('save').addEventListener('click', async () => {
     topLevel: Number(topSel.value),
     depth: Number(depthSel.value),
     templates,
+    formats,
+    appendixTemplate: $('appendixTemplate').value,
     autoDelaySec: Number($('autoDelaySec').value),
     captionLabels: $('captionLabels').value,
     captionSeparator: $('captionSeparator').value,

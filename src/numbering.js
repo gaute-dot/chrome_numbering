@@ -8,13 +8,67 @@ export const RANGE_NAME = 'chrome_numbering_prefix';
 
 const HEADING_RE = /^HEADING_([1-6])$/;
 
+// ---------------------------------------------------------------------------
+// Counting styles: 1, 01, A, a, I, i
+// ---------------------------------------------------------------------------
+
+export const FORMATS = ['decimal', 'decimal-zero', 'upper-alpha', 'lower-alpha', 'upper-roman', 'lower-roman'];
+
+function toAlpha(n) {
+  let s = '';
+  while (n > 0) {
+    n -= 1;
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26);
+  }
+  return s;
+}
+
+function toRoman(n) {
+  const table = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'],
+    [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let s = '';
+  for (const [v, r] of table) while (n >= v) { s += r; n -= v; }
+  return s;
+}
+
+/** One counter in a counting style. 0 (a missing level) is always "0". */
+export function formatCounter(n, format = 'decimal') {
+  if (typeof n !== 'number') return String(n);
+  if (n <= 0) return '0';
+  switch (format) {
+    case 'decimal-zero': return String(n).padStart(2, '0');
+    case 'upper-alpha': return toAlpha(n);
+    case 'lower-alpha': return toAlpha(n).toLowerCase();
+    case 'upper-roman': return toRoman(n);
+    case 'lower-roman': return toRoman(n).toLowerCase();
+    default: return String(n);
+  }
+}
+
+/** Regex source for one counter in the given style(s); always also accepts "0". */
+function counterPattern(formats) {
+  const list = [...new Set([].concat(formats || 'decimal'))];
+  const src = list.map((f) => ({
+    'decimal-zero': '\\d{2,}',
+    'upper-alpha': '[A-Z]{1,3}',
+    'lower-alpha': '[a-z]{1,3}',
+    'upper-roman': '[IVXLCDM]{1,8}',
+    'lower-roman': '[ivxlcdm]{1,8}',
+  }[f] || '\\d+'));
+  if (!list.includes('decimal')) src.push('0');
+  return src.length === 1 ? src[0] : `(?:${src.join('|')})`;
+}
+
 /**
  * Fill a template such as "Chapter {n} – " with a number.
  * {n} = full number (e.g. "2.1.3"), {#} = this level's own number (e.g. "3").
+ * `formats` gives the counting style per level (default: 1, 2, 3).
  */
-export function formatPrefix(template, parts) {
-  const full = parts.join('.');
-  const own = String(parts[parts.length - 1]);
+export function formatPrefix(template, parts, formats = []) {
+  const shown = parts.map((n, i) => formatCounter(n, formats[i]));
+  const full = shown.join('.');
+  const own = shown[shown.length - 1];
   return template.replace(/\{n\}/g, full).replace(/\{#\}/g, own);
 }
 
@@ -29,7 +83,8 @@ function escapeRe(s) {
  * would be too ambiguous to strip safely (e.g. "{n} " at level 1 would
  * also match a title like "2024 Results").
  */
-export function templateToRegex(template, componentCount, { anchored = true, allowAmbiguous = false } = {}) {
+export function templateToRegex(template, componentCount, { anchored = true, allowAmbiguous = false, formats = [] } = {}) {
+  const comp = (i) => counterPattern(formats[i]);
   const tokenRe = /\{n\}|\{#\}/g;
   let src = anchored ? '^' : '';
   let literal = '';
@@ -41,9 +96,9 @@ export function templateToRegex(template, componentCount, { anchored = true, all
     src += escapeRe(lit);
     literal += lit;
     if (m[0] === '{n}') {
-      src += componentCount === 1 ? '\\d+' : `\\d+(?:\\.\\d+){${componentCount - 1}}`;
+      src += Array.from({ length: componentCount }, (_, i) => comp(i)).join('\\.');
     } else {
-      src += '\\d+';
+      src += comp(componentCount - 1);
     }
     hasToken = true;
     last = tokenRe.lastIndex;
@@ -148,7 +203,21 @@ function textWithout(text, pStart, spans) {
 }
 
 function allTemplates(settings) {
-  return new Set([...settings.templates, ...(settings.knownTemplates || [])]);
+  return new Set([...settings.templates, ...(settings.knownTemplates || []), settings.appendixTemplate || 'Appendix {n} – ']);
+}
+
+const ALL_FORMATS = Array(6).fill(FORMATS);
+
+/**
+ * Counting styles that may appear at each position of an existing prefix made
+ * from `template`: the configured style (and plain numbers, from before a
+ * style change). Letters at the top level only for the appendix template, so
+ * a title like "A. Smith's theory" is never mistaken for a number.
+ */
+function recognisedFormats(settings, template) {
+  const f = settings.formats || [];
+  const appendix = template === (settings.appendixTemplate || 'Appendix {n} – ');
+  return Array.from({ length: 6 }, (_, i) => [...new Set(['decimal', i === 0 && appendix ? 'upper-alpha' : f[i] || 'decimal'])]);
 }
 
 /** Longest prefix match at the start of an un-marked heading (copy-paste case). */
@@ -156,7 +225,7 @@ function fallbackSpan(text, pStart, settings) {
   let best = 0;
   for (const t of allTemplates(settings)) {
     for (let c = 1; c <= 6; c++) {
-      const re = templateToRegex(t, c);
+      const re = templateToRegex(t, c, { formats: recognisedFormats(settings, t) });
       const m = re && re.exec(text);
       if (m && m[0].length > best) best = m[0].length;
     }
@@ -175,7 +244,8 @@ function narrowSpan(span, text, pStart, settings) {
   let best = null;
   for (const t of allTemplates(settings)) {
     for (let c = 1; c <= 6; c++) {
-      const re = templateToRegex(t, c, { anchored: false, allowAmbiguous: true });
+      // Inside our own range any style we may have written is accepted.
+      const re = templateToRegex(t, c, { anchored: false, allowAmbiguous: true, formats: ALL_FORMATS });
       const m = re && re.exec(spanText);
       if (m && m[0].length && (!best || m[0].length > best.len || (m[0].length === best.len && m.index < best.at))) {
         best = { at: m.index, len: m[0].length };
@@ -194,7 +264,9 @@ function narrowSpan(span, text, pStart, settings) {
 export const START_NAME = 'chrome_numbering_start';
 export const END_NAME = 'chrome_numbering_end';
 export const SKIP_NAME = 'chrome_numbering_skip';
-export const MARK_NAMES = [START_NAME, END_NAME, SKIP_NAME];
+/** First appendix: from this heading on, the top level counts A, B, C. */
+export const APPENDIX_NAME = 'chrome_numbering_appendix';
+export const MARK_NAMES = [START_NAME, END_NAME, SKIP_NAME, APPENDIX_NAME];
 /** Numbering switched off for this document ("Remove all numbers"). */
 export const OFF_NAME = 'chrome_numbering_off';
 /** Numbering was used in this document ("Renumber now" at least once): auto mode may act. */
@@ -207,7 +279,7 @@ export const REF_PREFIX = 'chrome_numbering_ref|';
 export const TGT_PREFIX = 'chrome_numbering_tgt|';
 
 const PLACEHOLDER_RE = /\[\[([^[\]\n]{1,200})\]\]/g;
-const REF_TEXT_RE = /\?\?|\d+(?:\.\d+)*/;
+const REF_TEXT_RE = /\?\?|[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*/;
 
 // ---------------------------------------------------------------------------
 // Captions
@@ -227,7 +299,7 @@ export function captionLabels(settings) {
 function captionRegex(labels) {
   if (!labels.length) return null;
   const alt = [...labels].sort((a, b) => b.length - a.length).map(escapeRe).join('|');
-  return new RegExp(`^(${alt})(?:[ \\u00a0]+(?:\\d+(?:\\.\\d+)*|\\?\\?))?[ \\u00a0]*[:.\\u2013\\u2014-][ \\u00a0]*`, 'i');
+  return new RegExp(`^(${alt})(?:[ \\u00a0]+(?:\\d+(?:\\.\\d+)*|(?:[A-Z]{1,3}|[IVXLCDM]{1,8})(?:\\.\\d+)+|\\?\\?))?[ \\u00a0]*[:.\\u2013\\u2014-][ \\u00a0]*`, 'i');
 }
 
 function canonicalLabel(labels, found) {
@@ -289,6 +361,10 @@ function analyzeBody(bodyTab, settings) {
   const starts = markedParagraphs(paragraphs, namedRanges, START_NAME);
   const ends = markedParagraphs(paragraphs, namedRanges, END_NAME);
   const skips = markedParagraphs(paragraphs, namedRanges, SKIP_NAME);
+  const appendices = markedParagraphs(paragraphs, namedRanges, APPENDIX_NAME);
+  // Appendices are numbered even when they come after the stop heading
+  // (typical: … Conclusion | References (not numbered) | Appendix A …).
+  const appendixIdx = appendices.size ? Math.min(...appendices) : Infinity;
   const startIdx = starts.size ? Math.min(...starts) : 0;
   const endIdx = Math.min(Infinity, ...[...ends].filter((i) => i > startIdx));
 
@@ -303,7 +379,7 @@ function analyzeBody(bodyTab, settings) {
     const type = pStyle.namedStyleType || 'NORMAL_TEXT';
     const hm = HEADING_RE.exec(type);
     const headingLevel = hm ? Number(hm[1]) : null;
-    const inPart = idx >= startIdx && idx < endIdx && !skips.has(idx);
+    const inPart = ((idx >= startIdx && idx < endIdx) || idx >= appendixIdx) && !skips.has(idx);
     const text = paragraphText(p);
     const own = prefixByPara.get(idx) || [];
     const lastTextIndex = p.end - 1; // never touch the paragraph's newline
@@ -313,7 +389,7 @@ function analyzeBody(bodyTab, settings) {
       p, idx, pStyle, type, headingLevel, text, own,
       kind: null, label: null, spans: [], title: '', included: false,
       numberableLevel: false,
-      isStart: starts.has(idx), isEnd: ends.has(idx), isSkip: skips.has(idx),
+      isStart: starts.has(idx), isEnd: ends.has(idx), isSkip: skips.has(idx), isAppendix: appendices.has(idx),
       targetKey: headingLevel !== null && pStyle.headingId ? `h:${pStyle.headingId}` : tgtByPara.get(idx) || null,
     };
 
@@ -352,32 +428,46 @@ function computeNumbers(paras, settings, removing) {
   const counters = [0, 0, 0, 0, 0, 0];
   let capCounters = {};
   const chapterMode = settings.captionMode === 'chapter';
+  const baseFormats = settings.formats || [];
+  let inAppendix = false;
+  let formats = baseFormats;
 
   for (const info of paras) {
     info.desired = null; // prefix text, or null = no prefix
     info.keepRange = false; // whether the prefix is marked as ours
     info.number = null; // number shown by cross-references
 
+    if (info.isAppendix && !inAppendix) {
+      // (only the first appendix marker counts)
+      // Appendices: the top level restarts and counts A, B, C; figures become A.1.
+      inAppendix = true;
+      formats = ['upper-alpha', ...baseFormats.slice(1)];
+      counters.fill(0);
+      capCounters = {};
+    }
+    const perChapter = chapterMode || inAppendix;
+
     if (info.kind === 'heading') {
       if (info.headingLevel < top && settings.restartOnHigherHeading) {
         counters.fill(0);
-        if (chapterMode) capCounters = {};
+        if (perChapter) capCounters = {};
       }
       if (info.included && !removing) {
         const k = info.headingLevel - top;
         counters[k] += 1;
         for (let j = k + 1; j < counters.length; j++) counters[j] = 0;
-        if (k === 0 && chapterMode) capCounters = {};
+        if (k === 0 && perChapter) capCounters = {};
         const parts = counters.slice(0, k + 1);
-        info.number = parts.join('.');
-        info.desired = formatPrefix(settings.templates[k] ?? '{n} ', parts);
+        info.number = parts.map((n, i) => formatCounter(n, formats[i])).join('.');
+        const template = k === 0 && inAppendix ? settings.appendixTemplate || 'Appendix {n} – ' : settings.templates[k] ?? '{n} ';
+        info.desired = formatPrefix(template, parts, formats);
         info.keepRange = true;
       }
     } else if (info.kind === 'caption') {
       if (info.included && !removing) {
         const c = (capCounters[info.label] || 0) + 1;
         capCounters[info.label] = c;
-        info.number = chapterMode && counters[0] > 0 ? `${counters[0]}.${c}` : String(c);
+        info.number = perChapter && counters[0] > 0 ? `${formatCounter(counters[0], formats[0])}.${c}` : String(c);
         info.desired = `${info.label} ${info.number}${settings.captionSeparator}`;
         info.keepRange = true;
       } else if (info.own.length) {
@@ -760,6 +850,7 @@ export function outlineDocument(doc, settings) {
         isStart: info.isStart,
         isEnd: info.isEnd,
         isSkip: info.isSkip,
+        isAppendix: info.isAppendix,
       });
     }
   }
@@ -773,7 +864,7 @@ export function outlineDocument(doc, settings) {
 
 /**
  * Requests that replace the start/stop/skip markers with new ones.
- * @param {{start?: string|null, end?: string|null, skip?: string[]}} marks paragraph keys
+ * @param {{start?: string|null, end?: string|null, skip?: string[], appendix?: string|null}} marks paragraph keys
  */
 export function planMarks(doc, marks) {
   const deletes = new Map();
@@ -782,6 +873,7 @@ export function planMarks(doc, marks) {
     ...(marks.start ? [[marks.start, START_NAME]] : []),
     ...(marks.end ? [[marks.end, END_NAME]] : []),
     ...(marks.skip || []).map((k) => [k, SKIP_NAME]),
+    ...(marks.appendix ? [[marks.appendix, APPENDIX_NAME]] : []),
   ];
   const found = new Set();
   for (const b of bodiesOf(doc)) {

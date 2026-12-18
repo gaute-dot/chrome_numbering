@@ -6,11 +6,11 @@ export const FEEDBACK_URL = 'https://github.com/gaute-dot/chrome_numbering/issue
 // "What's new" notice, shown once in the panel after an update from an older
 // version. Bump version and items when a release has news for existing users.
 export const NEWS = {
-  version: '1.4.1',
+  version: '1.5.0',
   items: [
-    '<b>Numbering ▾</b> button right by the Docs menus.',
-    'Auto mode only runs in documents you have numbered, and can be paused per document.',
-    'Clearer messages when sign-in or access fails.',
+    'Letters and Roman numerals: choose 1, 01, A, a, I or i per level in <b>Settings</b>.',
+    'Appendices: pick where they start below, and they count Appendix A, A.1, Figure A.1.',
+    '<b>Numbering ▾</b> button right by the Docs menus, and auto mode can be paused per document.',
   ],
 };
 
@@ -35,6 +35,10 @@ export const DEFAULTS = Object.freeze({
   depth: 3,
   /** Prefix template per numbering level. {n} = full number, {#} = own number. */
   templates: ['Chapter {n} – ', '{n} ', '{n} ', '{n} ', '{n} ', '{n} '],
+  /** Counting style per level: decimal (1), decimal-zero (01), upper-alpha (A), lower-alpha (a), upper-roman (I), lower-roman (i). */
+  formats: ['decimal', 'decimal', 'decimal', 'decimal', 'decimal', 'decimal'],
+  /** Prefix for top-level headings from the first appendix on; {n} becomes A, B, C. */
+  appendixTemplate: 'Appendix {n} – ',
   /** Every template ever saved, so old prefixes are still recognised. */
   knownTemplates: [],
   /** Restart numbering when a heading above the top level appears (e.g. Heading 1). */
@@ -59,6 +63,8 @@ export const DEFAULTS = Object.freeze({
   autoDelaySec: 3,
 });
 
+const FORMAT_NAMES = ['decimal', 'decimal-zero', 'upper-alpha', 'lower-alpha', 'upper-roman', 'lower-roman'];
+
 export function normalize(raw) {
   const s = { ...DEFAULTS, ...(raw || {}) };
   s.topLevel = clamp(Number(s.topLevel) || DEFAULTS.topLevel, 1, 6);
@@ -66,6 +72,11 @@ export function normalize(raw) {
   s.templates = Array.from({ length: 6 }, (_, i) =>
     typeof s.templates?.[i] === 'string' ? s.templates[i] : DEFAULTS.templates[i],
   );
+  s.formats = Array.from({ length: 6 }, (_, i) =>
+    FORMAT_NAMES.includes(s.formats?.[i]) ? s.formats[i] : 'decimal',
+  );
+  s.appendixTemplate = typeof s.appendixTemplate === 'string' && /\{[n#]\}/.test(s.appendixTemplate)
+    ? s.appendixTemplate : DEFAULTS.appendixTemplate;
   s.knownTemplates = Array.isArray(s.knownTemplates) ? s.knownTemplates : [];
   s.captionMode = s.captionMode === 'chapter' ? 'chapter' : 'document';
   s.captionLabels = typeof s.captionLabels === 'string' ? s.captionLabels : DEFAULTS.captionLabels;

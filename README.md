@@ -24,6 +24,13 @@ Chapter 2 – Method              ← Heading 2 (new main number)
   `Kapittel {n}: `, `{n}. ` or `Section {#} `.
   - `{n}` = full number (`2.1.3`)
   - `{#}` = the level's own number (`3`)
+- **Counting style per level.** Numbers (`1`), zero-padded (`01`), letters
+  (`A`, `a`) or Roman numerals (`I`, `i`), e.g. `Part II`, `2.1.c`.
+- **Appendices.** Choose in the panel where the appendices start. From there
+  the top level counts `Appendix A`, `Appendix B`, sections become `A.1`, and
+  figures and tables are numbered per appendix (`Figure A.1`). Appendices are
+  numbered even when they come after the stop heading (e.g. after
+  "References"). The prefix (`Appendix {n} – `) is set in the settings.
 - **Left aligned.** Numbered headings are set to left alignment with no indent,
   matching body text. Google Docs' own bullet numbering is removed from those
   headings, so numbers don't appear twice. Both can be switched off.

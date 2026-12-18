@@ -6,6 +6,7 @@ const runBtn = $('run');
 const autoBox = $('auto');
 const startSel = $('start');
 const endSel = $('end');
+const appendixSel = $('appendix');
 const skipList = $('skipList');
 const saveBtn = $('saveMarks');
 
@@ -129,11 +130,14 @@ async function loadOutline(message) {
 
   startSel.innerHTML = '';
   endSel.innerHTML = '';
+  appendixSel.innerHTML = '';
+  appendixSel.add(new Option('No appendices', ''));
   startSel.add(new Option('Beginning of document', ''));
   endSel.add(new Option('End of document (no limit)', ''));
   for (const h of headings) {
     startSel.add(new Option(label(h, showTabs), h.key, false, h.isStart));
     endSel.add(new Option(label(h, showTabs), h.key, false, h.isEnd));
+    if (h.numberable) appendixSel.add(new Option(label(h, showTabs), h.key, false, h.isAppendix));
   }
 
   skipList.innerHTML = '';
@@ -184,6 +188,7 @@ saveBtn.addEventListener('click', async () => {
   const marks = {
     start: startSel.value || null,
     end: endSel.value || null,
+    appendix: appendixSel.value || null,
     skip: [...skipList.querySelectorAll('input:checked')].map((b) => b.value),
   };
   const res = await chrome.runtime.sendMessage({ type: 'setMarks', tabId: tab.id, revisionId, marks });

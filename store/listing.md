@@ -21,6 +21,8 @@ Automatic, multi-level numbering for Google Docs – for reports, theses and pap
 HEADINGS
 • Heading 2 → 1, Heading 3 → 1.1, Heading 4 → 1.1.1 (levels are configurable)
 • Custom text per level, e.g. "Chapter 1 – Introduction" or "Kapittel 1: Innledning"
+• Numbers, letters or Roman numerals per level: 1, 01, A, a, I, i
+• Appendices: Appendix A, A.1, Figure A.1 – even after the references
 • Numbered headings are aligned left with the body text
 
 FIGURES AND TABLES
