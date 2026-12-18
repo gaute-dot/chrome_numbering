@@ -168,6 +168,12 @@ if a number or alignment is actually wrong.
 - Firefox and other Chromium browsers (Edge, Brave) are not supported as-is,
   because `chrome.identity.getAuthToken` exists only in Google Chrome.
 
+## Support
+
+The extension is free. If it saves you time, you can
+[buy the developer a coffee](https://buymeacoffee.com/gautebiversen). The extension itself only opens
+this page when the link is clicked; nothing is sent from it.
+
 ## Project layout
 
 | Path | Purpose |

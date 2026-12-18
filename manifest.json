@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Docs Heading Numbering",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Numbering for Google Docs: headings (1, 1.1, 1.1.1), figure and table captions, and self-updating cross-references.",
   "icons": {
     "16": "icons/icon16.png",

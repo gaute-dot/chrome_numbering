@@ -44,6 +44,8 @@ UPDATING
 • "Remove all numbers" takes everything out again
 
 Works through Google's official Google Docs API. No data is sent anywhere else.
+
+Free to use. If it saves you time: https://buymeacoffee.com/gautebiversen
 ```
 
 **Category:** `Productivity` → `Workflow & Planning` (or the closest

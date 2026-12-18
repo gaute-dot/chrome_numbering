@@ -1,5 +1,8 @@
 // Settings shared by the background worker, popup and options page.
 
+// Donation page, linked from the panel and the settings page.
+export const DONATE_URL = 'https://buymeacoffee.com/gautebiversen';
+
 export const DEFAULTS = Object.freeze({
   /** Heading style used as the top numbering level (2 = "Heading 2"). */
   topLevel: 2,

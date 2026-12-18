@@ -1,4 +1,4 @@
-import { loadSettings, saveSettings } from './settings.js';
+import { DONATE_URL, loadSettings, saveSettings } from './settings.js';
 import { docIdFromUrl } from './docsApi.js';
 
 const $ = (id) => document.getElementById(id);
@@ -252,4 +252,9 @@ $('options').addEventListener('click', (e) => {
 $('setup').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.tabs.create({ url: chrome.runtime.getURL('src/setup.html') });
+});
+
+$('donate').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: DONATE_URL });
 });
