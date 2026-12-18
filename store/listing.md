@@ -151,3 +151,22 @@ How it works:
 Without a domain account, the popup, settings page and setup page can still be opened and inspected. The extension only communicates with docs.googleapis.com.
 Contact: [CONTACT EMAIL]
 ```
+
+---
+
+## Promo video (optional, Store listing → "Promo video")
+
+File: `store/promo-video.mp4` (29 s, 1280×720, no sound). The store only
+accepts a YouTube link:
+
+1. <https://studio.youtube.com> → **Create** → **Upload videos** → choose the file.
+2. Title: `Docs Heading Numbering – numbering for Google Docs`
+3. Description:
+   ```
+   Automatic numbering for Google Docs: headings (1, 1.1, 1.1.1), figure and table captions, and cross-references that stay correct as the document changes. Free Chrome extension.
+   ```
+4. Not made for kids. Visibility: **Public** or **Unlisted**.
+5. Paste the video link into **Store listing → Promo video** in the dashboard.
+
+This video is for the store page only. Google's sign-in verification needs a
+separate, real recording: see `store/verification-video.md`.
